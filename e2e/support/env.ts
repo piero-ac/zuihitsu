@@ -15,6 +15,12 @@ const stubLlmURL = `http://127.0.0.1:${stubLlmPort}`;
 // Only the web app may call the grading service; both sides get the same secret.
 const gradingSharedSecret = "e2e-grading-shared-secret";
 
+/** Allow-listed admins: one address per test that needs an admin. */
+export function adminEmail(n: number): string {
+  return `admin-${n}@zuihitsu.test`;
+}
+const adminEmails = Array.from({ length: 10 }, (_, i) => adminEmail(i + 1)).join(",");
+
 export const testEnv = {
   webPort,
   baseURL,
@@ -44,5 +50,7 @@ export const testEnv = {
     GOOGLE_CLIENT_SECRET: "e2e-google-client-secret",
     // Lets tests set "now" per browser with a cookie (support/clock.ts).
     ZUIHITSU_TEST_CLOCK: "1",
+    // Who can reach /admin (comma-separated, case-insensitive).
+    ADMIN_EMAILS: adminEmails,
   },
 };

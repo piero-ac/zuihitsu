@@ -3,26 +3,17 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { requireLearner } from "@/lib/auth";
 import { findGradedEssay, type StoredAnnotation } from "@/lib/essays";
-import type { AnnotationCategory, TargetItemState } from "@/lib/grading";
+import type { TargetItemState } from "@/lib/grading";
+import { CATEGORY_LABEL, SEVERITY_LABEL } from "../../annotation-labels";
 import { ConfirmButton } from "../../confirm-button";
 import { deleteEssayAction } from "./actions";
+import { ReportButton } from "./report-button";
 
 const STATE_LABEL: Record<TargetItemState, string> = {
   satisfied: "Satisfied",
   attempted: "Attempted",
   missing: "Missing",
 };
-
-const CATEGORY_LABEL: Record<AnnotationCategory, string> = {
-  particle: "Particle",
-  conjugation: "Conjugation",
-  word_choice: "Word choice",
-  kanji_spelling: "Kanji/spelling",
-  politeness_level: "Politeness level",
-  naturalness: "Naturalness",
-};
-
-const SEVERITY_LABEL = { error: "Error", suggestion: "Suggestion" } as const;
 
 export default async function EssayPage({ params }: PageProps<"/essays/[id]">) {
   const learner = await requireLearner();
@@ -90,6 +81,7 @@ export default async function EssayPage({ params }: PageProps<"/essays/[id]">) {
                       </li>
                     ))}
                   </ul>
+                  {a.reported ? <p className="reported">Reported</p> : <ReportButton annotationId={a.id} />}
                 </article>
               </li>
             ))}

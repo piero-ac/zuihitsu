@@ -32,6 +32,7 @@ Set these for **Production** (and for **Preview** too if you use preview deploys
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` | Your email provider's SMTP settings. For example, Resend uses `smtp.resend.com`, `465`, `true`, `resend`, and an API key. |
 | `MAIL_FROM` | e.g. `Zuihitsu <no-reply@your-verified-domain>` (the domain must be verified with the email provider) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional. Without them the Google button is hidden. Redirect URI: `<BETTER_AUTH_URL>/api/auth/callback/google` (see `docs/agents/dev-notes.md`). |
+| `ADMIN_EMAILS` | The admin allow-list: comma-separated emails (case-insensitive) that can open `/admin` (Reports, daily grading limit), e.g. `you@example.com`. Sign in with one of them by magic link or Google. Unset means nobody can. Changing it needs a redeploy. |
 
 ### Fly.io (app from `grading/fly.toml`)
 
@@ -73,5 +74,6 @@ On the production URL, in a private window:
 2. Choose a Learner Level.
 3. Write an Essay on the Prompt within the length range, using some Target Items, and submit it.
 4. See a Grade. The Target Items show Satisfied, Attempted or Missing as judged by the real Claude model: `fly logs` shows `POST /grade ... 200`, and Anthropic's console shows the request.
+5. Signed in with an `ADMIN_EMAILS` address, `/admin` shows Reports and the daily grading limit. Signed in with any other address, it's a 404.
 
 If grading fails: `fly logs` shows `401` when the shared secrets differ, and `502` when the Anthropic call failed (bad key or wrong model id).
