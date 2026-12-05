@@ -1,5 +1,5 @@
 /**
- * Loads a vendored OpenJLPT snapshot (vocab and kanji) into the database at
+ * Loads a vendored OpenJLPT snapshot (vocab, kanji and grammar) into the database at
  * DATABASE_URL. Safe to re-run: rows are upserted by OpenJLPT's stable id, and
  * entries missing from the snapshot are marked retired rather than deleted.
  * Every file is checked against the sha256 in the snapshot's manifest.json.
@@ -24,6 +24,14 @@ type VocabEntry = {
   other_forms?: string[];
 };
 
+type GrammarEntry = {
+  id: string;
+  pattern: string;
+  meaning: string;
+  formation: string;
+  level: string;
+};
+
 type KanjiEntry = {
   character: string;
   level: string;
@@ -36,6 +44,7 @@ async function readSnapshot(dir: string) {
   const manifest: Manifest = JSON.parse(await readFile(join(dir, "manifest.json"), "utf8"));
   const vocab = new Map<string, VocabEntry>();
   const kanji = new Map<string, KanjiEntry>();
+  const grammar = new Map<string, GrammarEntry>();
   for (const [path, sha256] of Object.entries(manifest.files)) {
     const body = await readFile(join(dir, path));
     const actual = createHash("sha256").update(body).digest("hex");
@@ -44,14 +53,21 @@ async function readSnapshot(dir: string) {
       for (const e of JSON.parse(body.toString("utf8")) as VocabEntry[]) vocab.set(e.id, e);
     } else if (path.startsWith("kanji/")) {
       for (const e of JSON.parse(body.toString("utf8")) as KanjiEntry[]) kanji.set(e.character, e);
+    } else if (path.startsWith("grammar/")) {
+      for (const e of JSON.parse(body.toString("utf8")) as GrammarEntry[]) grammar.set(e.id, e);
     }
   }
-  return { snapshot: manifest.commit, vocab: [...vocab.values()], kanji: [...kanji.values()] };
+  return {
+    snapshot: manifest.commit,
+    vocab: [...vocab.values()],
+    kanji: [...kanji.values()],
+    grammar: [...grammar.values()],
+  };
 }
 
 async function main() {
   const dir = resolve(process.argv[2] ?? join(__dirname, "..", "data", "openjlpt"));
-  const { snapshot, vocab, kanji } = await readSnapshot(dir);
+  const { snapshot, vocab, kanji, grammar } = await readSnapshot(dir);
 
   const client = await pool.connect();
   try {
@@ -88,11 +104,21 @@ async function main() {
       [JSON.stringify(kanji), snapshot],
     );
     await client.query("UPDATE kanji SET retired = true WHERE snapshot <> $1", [snapshot]);
-    await client.query("INSERT INTO openjlpt_import (snapshot, vocab_count, kanji_count) VALUES ($1, $2, $3)", [
-      snapshot,
-      vocab.length,
-      kanji.length,
-    ]);
+    await client.query(
+      `INSERT INTO grammar_point (id, pattern, meaning, formation, level, retired, snapshot)
+       SELECT e.id, e.pattern, e.meaning, e.formation, e.level, false, $2
+         FROM jsonb_to_recordset($1::jsonb)
+           AS e(id text, pattern text, meaning text, formation text, level text)
+       ON CONFLICT (id) DO UPDATE SET
+         pattern = excluded.pattern, meaning = excluded.meaning, formation = excluded.formation,
+         level = excluded.level, retired = false, snapshot = excluded.snapshot`,
+      [JSON.stringify(grammar), snapshot],
+    );
+    await client.query("UPDATE grammar_point SET retired = true WHERE snapshot <> $1", [snapshot]);
+    await client.query(
+      "INSERT INTO openjlpt_import (snapshot, vocab_count, kanji_count, grammar_count) VALUES ($1, $2, $3, $4)",
+      [snapshot, vocab.length, kanji.length, grammar.length],
+    );
     await client.query("COMMIT");
   } catch (err) {
     await client.query("ROLLBACK");
@@ -100,7 +126,9 @@ async function main() {
   } finally {
     client.release();
   }
-  console.log(`imported OpenJLPT ${snapshot}: ${vocab.length} vocab, ${kanji.length} kanji`);
+  console.log(
+    `imported OpenJLPT ${snapshot}: ${vocab.length} vocab, ${kanji.length} kanji, ${grammar.length} grammar`,
+  );
 }
 
 main()

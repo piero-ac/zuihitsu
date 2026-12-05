@@ -17,6 +17,15 @@ test("the About page credits the data sources, with links to the licence", async
   await expect(page.getByRole("link", { name: "EDRDG" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Tatoeba" })).toBeVisible();
 
+  await expect(page.getByRole("link", { name: "jplens" })).toHaveAttribute(
+    "href",
+    "https://github.com/charlie-1206/jplens",
+  );
+  await expect(page.getByRole("link", { name: "Apache License 2.0" })).toHaveAttribute(
+    "href",
+    "https://www.apache.org/licenses/LICENSE-2.0",
+  );
+
   const licenceLinks = page.getByRole("link", { name: "CC BY-SA 4.0" });
   await expect(licenceLinks.first()).toHaveAttribute("href", CC_BY_SA);
 });

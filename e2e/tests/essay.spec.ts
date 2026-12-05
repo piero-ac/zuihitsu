@@ -2,7 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { signInWithLevel } from "../support/learner";
 import { scriptLlm } from "../support/stub-llm";
 
-// The N5 Prompt from the seeded snapshot (e2e/fixtures/openjlpt): 旅行, 食べる, 写真, 友達; 100字 to 300字.
+// The N5 Prompt from the seeded snapshot (e2e/fixtures/openjlpt): Vocab Items 旅行, 食べる, 写真, 友達;
+// Grammar Points 〜ている, 〜てから, 〜たことがある; 100字 to 300字.
 
 // 120字. 旅行 written in kana (りょこう), 食べる conjugated, no 写真.
 const KYOTO_ESSAY =
@@ -10,11 +11,11 @@ const KYOTO_ESSAY =
   "昼ごはんに、おいしいそばを食べました。夜は旅館にとまって、おふろに入りました。" +
   "また友達といっしょに京都へ行きたいです。来年は大阪にも行きたいと思います。";
 
-// 118字. Uses every Vocab Item.
+// 123字. Uses every Vocab Item and every Grammar Point (〜ている, 〜てから, 〜たことがある).
 const HOKKAIDO_ESSAY =
-  "先月、友達と北海道へ旅行しました。北海道はとても寒かったですが、雪がきれいでした。毎日おいしい魚やラーメンを食べました。" +
-  "有名な時計台の前で、写真をたくさんとりました。友達はカメラがとても上手です。" +
-  "また冬に北海道へ行きたいと思います。とても楽しい旅行でした。";
+  "先月、友達と北海道へ旅行しました。北海道は初めてでしたが、友達は前に行ったことがありました。" +
+  "ホテルに着いてから、おいしい魚やラーメンを食べました。有名な時計台の前で、写真をたくさんとりました。" +
+  "友達は今もその写真を大切にしています。また冬に北海道へ行きたいと思います。";
 
 function essayBox(page: Page) {
   return page.getByRole("textbox", { name: "Essay" });
@@ -81,7 +82,8 @@ test("a submitted Essay shows Satisfied, Attempted and Missing Target Items, and
 
   await essayBox(page).fill(KYOTO_ESSAY);
   await submitButton(page).click();
-  await expect(page.getByRole("status")).toHaveText("Grading your Essay…");
+  // Filtered: `next dev` adds its own role="status" indicator ("Rendering...") at times.
+  await expect(page.getByRole("status").filter({ hasText: "Grading your Essay…" })).toBeVisible();
 
   await expect(page.getByRole("heading", { name: "Your Grade" })).toBeVisible();
   await expect(targetItem(page, "旅行")).toContainText("Satisfied"); // written as りょこう
@@ -102,8 +104,8 @@ test("an Essay with every Target Item used correctly is Complete", async ({ page
   await submitButton(page).click();
 
   await expect(page.getByRole("heading", { name: "Your Grade" })).toBeVisible();
-  for (const word of ["旅行", "食べる", "写真", "友達"]) {
-    await expect(targetItem(page, word)).toContainText("Satisfied");
+  for (const item of ["旅行", "食べる", "写真", "友達", "〜ている", "〜てから", "〜たことがある"]) {
+    await expect(targetItem(page, item)).toContainText("Satisfied");
   }
   await expect(page.getByText("Complete", { exact: true })).toBeVisible();
 });

@@ -7,6 +7,8 @@ import { EssayEditor } from "./essay-editor";
 export default async function PromptPage() {
   const learner = await requireLearnerWithLevel();
   const prompt = await promptFor(learner.id, learner.learnerLevel);
+  const grammarPoints = prompt.targetItems.filter((i) => i.kind === "grammar");
+  const vocabItems = prompt.targetItems.filter((i) => i.kind === "vocab");
   return (
     <>
       <h1>Your Prompt</h1>
@@ -16,9 +18,25 @@ export default async function PromptPage() {
       <div className="writing">
         {/* Sticky, so the Prompt stays visible while writing. */}
         <aside className="prompt" aria-label="Prompt">
+          {grammarPoints.length > 0 && (
+            <>
+              <h2>Use these Grammar Points</h2>
+              <ul aria-label="Grammar Points">
+                {grammarPoints.map((item) => (
+                  <li key={item.id}>
+                    <span lang="ja">{item.pattern}</span>{" "}
+                    <span className="muted" lang="ja">
+                      ({item.formation})
+                    </span>{" "}
+                    {item.meaning}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
           <h2>Use these Vocab Items</h2>
-          <ul>
-            {prompt.targetItems.map((item) => (
+          <ul aria-label="Vocab Items">
+            {vocabItems.map((item) => (
               <li key={item.id}>
                 <span lang="ja">{item.word}</span> <span className="muted">({item.reading})</span>{" "}
                 {item.meaning}

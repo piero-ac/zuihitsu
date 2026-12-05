@@ -30,7 +30,7 @@ export default async function EssayPage({ params }: PageProps<"/essays/[id]">) {
             const state = states.get(item.id) ?? "missing";
             return (
               <li key={item.id}>
-                <span lang="ja">{item.word}</span>{" "}
+                <span lang="ja">{item.kind === "grammar" ? item.pattern : item.word}</span>{" "}
                 <span className={`state state-${state}`}>{STATE_LABEL[state]}</span>
               </li>
             );

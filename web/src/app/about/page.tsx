@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = { title: "About · Zuihitsu" };
 
 const CC_BY_SA = "https://creativecommons.org/licenses/by-sa/4.0/";
+const APACHE_2 = "https://www.apache.org/licenses/LICENSE-2.0";
 
 /** Credits for the data the app uses (ADR 0001). Licence obligations: see NOTICE.md in web/data/openjlpt. */
 export default function AboutPage() {
@@ -35,8 +36,21 @@ export default function AboutPage() {
         </li>
       </ul>
       <p>
-        Word and kanji lists derived from this data are shared under the same licence,{" "}
+        Grammar Points also come from OpenJLPT. Their levels are cross-checked against the{" "}
+        <a href="https://en.wikibooks.org/wiki/JLPT_Guide">Wikibooks JLPT Guide</a>.
+      </p>
+      <p>
+        Word, kanji and grammar lists derived from this data are shared under the same licence,{" "}
         <a href={CC_BY_SA}>CC BY-SA 4.0</a>.
+      </p>
+
+      <h2>Grammar detection</h2>
+      <p>
+        Zuihitsu finds Grammar Points in your Essay with the{" "}
+        <a href="https://github.com/WorksApplications/sudachi.rs">Sudachi</a> morphological analyser (Apache License
+        2.0). Many of its Detection Rules are adapted from the grammar rules of{" "}
+        <a href="https://github.com/charlie-1206/jplens">jplens</a> (Copyright 2026 charlie-1206), used and modified
+        under the <a href={APACHE_2}>Apache License 2.0</a>.
       </p>
     </>
   );
