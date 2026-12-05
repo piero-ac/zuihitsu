@@ -144,3 +144,15 @@ h2 {
 .essay-text {
   white-space: pre-wrap;
 }
+
+/* Confirmation before discarding a Draft. */
+.confirm {
+  border: 1px solid var(--muted);
+  border-radius: 0.5rem;
+  padding: 0 1rem 1rem;
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 0.5rem;
+}

@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { requireLearnerWithLevel } from "@/lib/auth";
-import { promptFor } from "@/lib/prompt";
+import { currentDraft } from "@/lib/drafts";
 import { SignOutButton } from "../sign-out-button";
 import { EssayEditor } from "./essay-editor";
 
 export default async function PromptPage() {
   const learner = await requireLearnerWithLevel();
-  const prompt = promptFor(learner.learnerLevel);
+  const draft = await currentDraft(learner.id, learner.learnerLevel);
+  const { prompt } = draft;
   return (
     <>
       <h1>Your Prompt</h1>
@@ -31,7 +32,14 @@ export default async function PromptPage() {
             Maximum Length: {prompt.maxLength}字
           </p>
         </aside>
-        <EssayEditor minLength={prompt.minLength} maxLength={prompt.maxLength} />
+        {/* Keyed by Draft, so a new Prompt (or a cached copy of this page) remounts with the saved text. */}
+        <EssayEditor
+          key={draft.id}
+          draftId={draft.id}
+          initialText={draft.text}
+          minLength={prompt.minLength}
+          maxLength={prompt.maxLength}
+        />
       </div>
       <SignOutButton />
     </>
