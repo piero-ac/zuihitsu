@@ -12,7 +12,7 @@ Secrets live only in each platform's secret storage. Nothing secret is in the re
 
 ## How the pieces connect
 
-- **Migrations run on every Vercel build.** `web/vercel.json` sets the build command to `pnpm db:migrate && pnpm build`. The migration runs against that environment's `DATABASE_URL`, and a failed migration fails the deploy. Migrations must be additive: the old deployment keeps serving until the new one is promoted.
+- **Migrations run on every Vercel build.** `web/vercel.json` sets the build command to `pnpm db:migrate && pnpm db:import-openjlpt && pnpm build`: migrations, then the (idempotent) import of the vendored OpenJLPT snapshot. Both run against that environment's `DATABASE_URL`, and a failed migration or import fails the deploy. Migrations must be additive: the old deployment keeps serving until the new one is promoted.
 - **Only the web app can call the grading service.** Both sides share `GRADING_SHARED_SECRET`. The web app sends `Authorization: Bearer <secret>` and the grading service answers `401` to any `/grade` call without it. It refuses to start if the secret is unset. `/health` stays open for Fly's health check, and FastAPI's `/docs` and `/openapi.json` are switched off.
 - **SSL to Postgres** comes from the connection string. Use `?sslmode=verify-full` (Neon's certificates are publicly trusted). `sslmode=require` also works, but node-postgres prints a deprecation warning for it.
 
