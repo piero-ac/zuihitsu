@@ -1,0 +1,32 @@
+[
+  {
+    "id": "d1a343e501",
+    "word": "間",
+    "reading": "あいだ",
+    "romaji": "aida",
+    "meanings": [
+      "a space"
+    ],
+    "level": "N4",
+    "pos": [
+      "n"
+    ],
+    "jmdict_id": 1215230
+  },
+  {
+    "id": "c3c3ac9f48",
+    "word": "あいさつする",
+    "reading": "あいさつする",
+    "romaji": "aisatsusuru",
+    "meanings": [
+      "to greet"
+    ],
+    "level": "N4",
+    "pos": [
+      "n",
+      "vs",
+      "vi"
+    ],
+    "jmdict_id": 1151120
+  }
+]

@@ -6,7 +6,7 @@ import { EssayEditor } from "./essay-editor";
 
 export default async function PromptPage() {
   const learner = await requireLearnerWithLevel();
-  const prompt = promptFor(learner.learnerLevel);
+  const prompt = await promptFor(learner.id, learner.learnerLevel);
   return (
     <>
       <h1>Your Prompt</h1>

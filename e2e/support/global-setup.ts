@@ -22,9 +22,15 @@ export default async function globalSetup() {
     stdio: "inherit",
   });
 
-  await seed();
+  seed();
 }
 
-async function seed() {
-  // Nothing to seed yet: Learners are created through the sign-in flow.
+/** Learners are created through the sign-in flow, so only content data is seeded. */
+function seed() {
+  // A small OpenJLPT snapshot, loaded by the same import as the real one.
+  execFileSync("pnpm", ["--filter", "web", "db:import-openjlpt", resolve(__dirname, "../fixtures/openjlpt")], {
+    cwd: resolve(__dirname, ".."),
+    env: { ...process.env, DATABASE_URL: testEnv.databaseURL },
+    stdio: "inherit",
+  });
 }

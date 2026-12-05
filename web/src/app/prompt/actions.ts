@@ -12,7 +12,7 @@ export type SubmitEssayResult = { error: string };
 export async function submitEssay(text: unknown): Promise<SubmitEssayResult> {
   const learner = await requireLearnerWithLevel();
   if (typeof text !== "string") return { error: "Your Essay couldn't be read. Please try again." };
-  const prompt = promptFor(learner.learnerLevel);
+  const prompt = await promptFor(learner.id, learner.learnerLevel);
 
   const outcome = await gradeEssay(text, learner.learnerLevel, prompt);
   if (!outcome.ok) {
