@@ -4,8 +4,8 @@ import type { Annotation, GradeResult } from "./grading";
 import type { LearnerLevel } from "./learner-level";
 import type { Prompt } from "./prompt";
 
-/** A saved Annotation, with the stable id Reports point at. */
-export type StoredAnnotation = Annotation & { id: string };
+/** A saved Annotation, with the stable id Reports point at, and whether the Learner Reported it. */
+export type StoredAnnotation = Annotation & { id: string; reported: boolean };
 
 export type StoredGrade = Omit<GradeResult, "annotations"> & { annotations: StoredAnnotation[] };
 
@@ -118,8 +118,10 @@ export async function findGradedEssay(learnerId: string, essayId: string): Promi
   const row = rows[0];
   if (!row) return null;
   const { rows: annotations } = await pool.query(
-    `SELECT id, start_offset, end_offset, category, severity, explanation, alternatives
-       FROM annotation WHERE essay_id = $1 ORDER BY position`,
+    `SELECT a.id, a.start_offset, a.end_offset, a.category, a.severity, a.explanation, a.alternatives,
+            (r.id IS NOT NULL) AS reported
+       FROM annotation a LEFT JOIN report r ON r.annotation_id = a.id
+      WHERE a.essay_id = $1 ORDER BY a.position`,
     [essayId],
   );
   return {
@@ -141,6 +143,7 @@ export async function findGradedEssay(learnerId: string, essayId: string): Promi
         severity: a.severity,
         explanation: a.explanation,
         alternatives: a.alternatives,
+        reported: a.reported,
       })),
     },
   };

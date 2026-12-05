@@ -1,5 +1,14 @@
 import { expect, type Page } from "@playwright/test";
+import { adminEmail } from "./env";
 import { magicLinkSentTo, uniqueEmail } from "./inbox";
+
+/**
+ * Signs in as allow-listed admin number `n` (`ADMIN_EMAILS` in support/env.ts).
+ * Use a different `n` per test so parallel tests never share a magic link.
+ */
+export async function signInAsAdmin(page: Page, n: number): Promise<void> {
+  await signInByMagicLink(page, adminEmail(n));
+}
 
 /** Requests a magic link for `email` through the UI and follows it from the test inbox. */
 export async function signInByMagicLink(page: Page, email: string): Promise<void> {

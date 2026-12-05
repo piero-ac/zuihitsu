@@ -24,6 +24,16 @@ export async function dailyGradingLimit(): Promise<number> {
   return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : DEFAULT_DAILY_LIMIT;
 }
 
+/** Changes the stored limit (admin page). It applies from the next request; no deploy needed. */
+export async function setDailyGradingLimit(limit: number): Promise<void> {
+  if (!Number.isInteger(limit) || limit < 0) throw new RangeError(`invalid daily grading limit: ${limit}`);
+  await pool.query(
+    `INSERT INTO app_config (key, value, updated_at) VALUES ('daily_grading_limit', $1, now())
+     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`,
+    [JSON.stringify(limit)],
+  );
+}
+
 function utcDayStart(at: Date): Date {
   return new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate()));
 }

@@ -232,6 +232,43 @@ mark sup {
   color: #b9770e;
 }
 
+.reported {
+  font-size: 0.85em;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.report-form {
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.report-form textarea {
+  width: 100%;
+  font: inherit;
+}
+
+.reports {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.report {
+  border: 1px solid var(--muted);
+  border-radius: 0.4rem;
+  padding: 0.5rem 1rem;
+}
+
+.report p {
+  margin: 0.25rem 0;
+}
+
+.report-context {
+  white-space: pre-wrap;
+}
+
 footer {
   max-width: 40rem;
   margin: 0 auto;

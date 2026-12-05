@@ -16,7 +16,17 @@ export default defineConfig({
     baseURL: testEnv.baseURL,
     trace: "retain-on-failure",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: "**/*.global.spec.ts" },
+    // Tests that change app-wide settings (e.g. the daily grading limit) run alone,
+    // after everything else, so they can't disturb parallel tests.
+    {
+      name: "global-config",
+      use: { ...devices["Desktop Chrome"] },
+      testMatch: "**/*.global.spec.ts",
+      dependencies: ["chromium"],
+    },
+  ],
   webServer: [
     // Stub LLM: scripted structured responses, so the real model is never called.
     {
