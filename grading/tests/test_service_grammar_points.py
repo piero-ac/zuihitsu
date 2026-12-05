@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from zuihitsu_grading.app import create_app
-from zuihitsu_grading.llm import ItemJudgement
+from zuihitsu_grading.llm import ItemJudgement, Judgement, Padding
 from zuihitsu_grading.rules import RuleBook
 
 SECRET = "secret"
@@ -37,7 +37,12 @@ NO_RULE = {"id": "te-oku", "pattern": "〜ておく"}
 
 class JudgeAllCorrect:
     def judge(self, *, items, **_):
-        return {i.id: ItemJudgement(correct=i.detected, clear_attempt=False) for i in items}
+        return Judgement(
+            items={i.id: ItemJudgement(correct=i.detected, clear_attempt=False) for i in items},
+            annotations=[],
+            overall_feedback="",
+            padding=Padding(flagged=False),
+        )
 
 
 @pytest.fixture
@@ -80,12 +85,14 @@ def test_the_grammar_point_list_needs_the_shared_secret(client):
 def test_a_detected_grammar_point_judged_correct_is_satisfied(client):
     res = grade(client, "宿題を家に忘れてしまいました。", "te-shimau-chau")
     assert res.status_code == 200
-    assert res.json() == {"targetItems": [{"id": "te-shimau-chau", "state": "satisfied"}], "complete": True}
+    assert res.json()["targetItems"] == [{"id": "te-shimau-chau", "state": "satisfied"}]
+    assert res.json()["complete"] is True
 
 
 def test_a_near_miss_leaves_the_grammar_point_missing(client):
     res = grade(client, "母は本を箱にしまいました。", "te-shimau-chau")
-    assert res.json() == {"targetItems": [{"id": "te-shimau-chau", "state": "missing"}], "complete": False}
+    assert res.json()["targetItems"] == [{"id": "te-shimau-chau", "state": "missing"}]
+    assert res.json()["complete"] is False
 
 
 @pytest.mark.parametrize("item_id", ["shimau-broken", "te-oku", "no-such-point"])

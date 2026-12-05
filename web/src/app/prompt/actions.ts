@@ -1,20 +1,36 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireLearnerWithLevel } from "@/lib/auth";
+import { now } from "@/lib/clock";
+import { gradingAllowance, limitReachedMessage } from "@/lib/daily-limit";
+import { deleteDraft, findDraft, saveDraftText, startNewDraft } from "@/lib/drafts";
 import { saveGradedEssay } from "@/lib/essays";
 import { gradeEssay } from "@/lib/grading";
-import { promptFor } from "@/lib/prompt";
 
 export type SubmitEssayResult = { error: string };
 
-/** Grades the Essay and, once the Grade is fully produced, saves both and shows the Grade. */
-export async function submitEssay(text: unknown): Promise<SubmitEssayResult> {
+/**
+ * Grades the Essay against its Draft's Prompt and, once the Grade is fully produced, saves both,
+ * ends the Draft and shows the Grade.
+ */
+export async function submitEssay(draftId: unknown, text: unknown): Promise<SubmitEssayResult> {
   const learner = await requireLearnerWithLevel();
   if (typeof text !== "string") return { error: "Your Essay couldn't be read. Please try again." };
-  const prompt = await promptFor(learner.id, learner.learnerLevel);
+  const draft = await findDraft(learner.id);
+  if (!draft || draft.id !== draftId) {
+    return { error: "This Prompt was replaced or already submitted. Reload the page to continue." };
+  }
+  const { prompt, learnerLevel } = draft;
 
-  const outcome = await gradeEssay(text, learner.learnerLevel, prompt);
+  const submittedAt = await now();
+  const allowance = await gradingAllowance(learner.id, submittedAt);
+  if (allowance.left === 0) {
+    return { error: limitReachedMessage(allowance, submittedAt) };
+  }
+
+  const outcome = await gradeEssay(text, learnerLevel, prompt);
   if (!outcome.ok) {
     if (outcome.error === "length_out_of_range") {
       return {
@@ -24,15 +40,34 @@ export async function submitEssay(text: unknown): Promise<SubmitEssayResult> {
             : `Your Essay must be ${prompt.maxLength}字 or fewer.`,
       };
     }
-    return { error: "Grading failed. Your Essay is still here, so please try again." };
+    // Nothing is saved and the attempt doesn't count toward the daily limit.
+    return { error: "Grading failed, try again. Your Essay is still here." };
   }
 
   const essayId = await saveGradedEssay({
     learnerId: learner.id,
-    learnerLevel: learner.learnerLevel,
+    learnerLevel,
     prompt,
     text,
     grade: outcome.grade,
+    gradedAt: submittedAt,
   });
+  await deleteDraft(learner.id, draft.id);
   redirect(`/essays/${essayId}`);
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Autosave: stores the text of the Learner's Draft. Returns false if that Draft is no longer current. */
+export async function saveDraft(draftId: unknown, text: unknown): Promise<boolean> {
+  const learner = await requireLearnerWithLevel();
+  if (typeof draftId !== "string" || !UUID.test(draftId) || typeof text !== "string") return false;
+  return saveDraftText(learner.id, draftId, text);
+}
+
+/** Discards the Learner's Draft and starts a new Prompt. The editor confirms first when there is text to lose. */
+export async function startNewPrompt(): Promise<void> {
+  const learner = await requireLearnerWithLevel();
+  await startNewDraft(learner.id, learner.learnerLevel);
+  refresh();
 }

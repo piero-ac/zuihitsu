@@ -3,12 +3,20 @@
 POST /grade
   { "essay": str, "learnerLevel": "N5",
     "prompt": { "minLength": int, "maxLength": int,
+                "politenessLevel": "polite" | "plain" (optional, default "polite"),
                 "targetItems": [ { "kind": "vocab", "id", "word", "reading", "otherForms": [] }
                                | { "kind": "grammar", "id", "pattern", "meaning", "formation" } ] } }
-  200 { "targetItems": [{ "id", "state": "satisfied" | "attempted" | "missing" }], "complete": bool }
+  200 { "targetItems": [{ "id", "state": "satisfied" | "attempted" | "missing" }], "complete": bool,
+        "annotations": [{ "start": int, "end": int,   # code-point offsets into the Essay, end exclusive
+                          "category": "particle" | "conjugation" | "word_choice" | "kanji_spelling"
+                                      | "politeness_level" | "naturalness",
+                          "severity": "error" | "suggestion", "explanation": str,
+                          "alternatives": [{ "text": str, "aboveLevel": bool }] }],  # sorted by start
+        "overallFeedback": str,
+        "padding": { "flagged": bool, "explanation": str | null } }   # flagged => not complete
   422 { "error": "length_out_of_range", "reason": "too_short" | "too_long" }
   422 { "error": "unknown_grammar_point", "id" } for a Grammar Point that isn't live
-  502 { "error": "llm_failed" }
+  502 { "error": "llm_failed" }   (the LLM failed or answered malformed twice: one automatic retry)
 GET /grammar-points
   200 { "grammarPoints": [{ "id", "level": "N5" }] }: the live Grammar Points, i.e.
       those whose Detection Rule passed all its test sentences when the service
@@ -57,6 +65,7 @@ class GrammarTargetItem(BaseModel):
 class PromptIn(BaseModel):
     minLength: int
     maxLength: int
+    politenessLevel: Literal["polite", "plain"] = "polite"
     targetItems: list[Annotated[VocabTargetItem | GrammarTargetItem, Field(discriminator="kind")]]
 
 
@@ -131,6 +140,7 @@ def create_app(judge: Judge, *, shared_secret: str | None, rule_book: RuleBook |
                 min_length=req.prompt.minLength,
                 max_length=req.prompt.maxLength,
                 judge=judge,
+                politeness_level=req.prompt.politenessLevel,
             )
         except LengthOutOfRange as e:
             return JSONResponse({"error": "length_out_of_range", "reason": e.reason}, status_code=422)
@@ -139,6 +149,19 @@ def create_app(judge: Judge, *, shared_secret: str | None, rule_book: RuleBook |
         return {
             "targetItems": [{"id": r.id, "state": r.state} for r in g.target_items],
             "complete": g.complete,
+            "annotations": [
+                {
+                    "start": a.start,
+                    "end": a.end,
+                    "category": a.category,
+                    "severity": a.severity,
+                    "explanation": a.explanation,
+                    "alternatives": [{"text": alt.text, "aboveLevel": alt.above_level} for alt in a.alternatives],
+                }
+                for a in g.annotations
+            ],
+            "overallFeedback": g.overall_feedback,
+            "padding": {"flagged": g.padding.flagged, "explanation": g.padding.explanation},
         }
 
     return app
