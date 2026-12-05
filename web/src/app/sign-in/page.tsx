@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth, currentLearner } from "@/lib/auth";
+import { auth, currentLearner, googleSignInEnabled } from "@/lib/auth";
 
 async function requestMagicLink(formData: FormData) {
   "use server";
@@ -11,6 +11,18 @@ async function requestMagicLink(formData: FormData) {
     headers: await headers(),
   });
   redirect("/sign-in?sent=1");
+}
+
+async function signInWithGoogle() {
+  "use server";
+  // /prompt sends Learners without a Learner Level to /level, so first-time
+  // Google Learners choose a level just like magic-link ones.
+  const { url } = await auth.api.signInSocial({
+    body: { provider: "google", callbackURL: "/prompt", errorCallbackURL: "/sign-in" },
+    headers: await headers(),
+  });
+  if (!url) redirect("/sign-in");
+  redirect(url);
 }
 
 export default async function SignIn({ searchParams }: PageProps<"/sign-in">) {
@@ -35,6 +47,11 @@ export default async function SignIn({ searchParams }: PageProps<"/sign-in">) {
         </label>
         <button type="submit">Email me a sign-in link</button>
       </form>
+      {googleSignInEnabled && (
+        <form action={signInWithGoogle}>
+          <button type="submit">Sign in with Google</button>
+        </form>
+      )}
     </>
   );
 }

@@ -20,5 +20,8 @@ export const testEnv = {
     SMTP_HOST: "localhost",
     SMTP_PORT: smtpPort,
     MAIL_FROM: "Zuihitsu <no-reply@zuihitsu.test>",
+    // Fake credentials: they make the Google button appear. Tests stub Google itself.
+    GOOGLE_CLIENT_ID: "e2e-google-client-id.apps.googleusercontent.com",
+    GOOGLE_CLIENT_SECRET: "e2e-google-client-secret",
   },
 };
