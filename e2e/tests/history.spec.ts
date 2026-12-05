@@ -117,6 +117,8 @@ test("deleting the account asks for confirmation, signs out, and a later sign-in
   await expect(page.getByRole("heading", { name: "Choose your Learner Level" })).toBeVisible();
   await page.getByRole("radio", { name: "N5" }).check();
   await page.getByRole("button", { name: "Continue" }).click();
+  // Wait for the level to be saved: navigating away sooner can abort it.
+  await expect(page.getByRole("heading", { name: "Your Prompt" })).toBeVisible();
   await openHistory(page);
   await expect(historyEntries(page)).toHaveCount(0);
   await expect(page.getByText("You haven't submitted any Essays yet.")).toBeVisible();
