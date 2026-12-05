@@ -4,7 +4,16 @@ import { useState, useTransition } from "react";
 import { checkLength, countLength } from "@/lib/essay-length";
 import { submitEssay } from "./actions";
 
-export function EssayEditor({ minLength, maxLength }: { minLength: number; maxLength: number }) {
+export function EssayEditor({
+  minLength,
+  maxLength,
+  limitMessage,
+}: {
+  minLength: number;
+  maxLength: number;
+  /** Set when the daily grading limit is reached: Submit is blocked and this explains until when. */
+  limitMessage: string | null;
+}) {
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -42,9 +51,14 @@ export function EssayEditor({ minLength, maxLength }: { minLength: number; maxLe
           Too long: trim your Essay to {maxLength}字 or fewer.
         </p>
       )}
-      <button type="button" onClick={submit} disabled={length !== "ok" || pending}>
+      <button type="button" onClick={submit} disabled={length !== "ok" || pending || limitMessage !== null}>
         Submit
       </button>
+      {limitMessage && (
+        <p className="warning" role="note">
+          {limitMessage}
+        </p>
+      )}
       {pending && (
         <p role="status" className="progress">
           <span className="spinner" aria-hidden="true" /> Grading your Essay…

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { requireLearnerWithLevel } from "@/lib/auth";
+import { now } from "@/lib/clock";
+import { gradingAllowance, limitReachedMessage } from "@/lib/daily-limit";
 import { promptFor } from "@/lib/prompt";
 import { SignOutButton } from "../sign-out-button";
 import { EssayEditor } from "./essay-editor";
@@ -7,6 +9,9 @@ import { EssayEditor } from "./essay-editor";
 export default async function PromptPage() {
   const learner = await requireLearnerWithLevel();
   const prompt = await promptFor(learner.id, learner.learnerLevel);
+  const at = await now();
+  const allowance = await gradingAllowance(learner.id, at);
+  const limitMessage = allowance.left === 0 ? limitReachedMessage(allowance, at) : null;
   return (
     <>
       <h1>Your Prompt</h1>
@@ -16,6 +21,9 @@ export default async function PromptPage() {
       <nav aria-label="Learner">
         <Link href="/essays">Your Essays</Link> · <Link href="/account">Account</Link>
       </nav>
+      <p className="allowance">
+        Gradings left today: {allowance.left} of {allowance.limit}
+      </p>
       <div className="writing">
         {/* Sticky, so the Prompt stays visible while writing. */}
         <aside className="prompt" aria-label="Prompt">
@@ -34,7 +42,7 @@ export default async function PromptPage() {
             Maximum Length: {prompt.maxLength}字
           </p>
         </aside>
-        <EssayEditor minLength={prompt.minLength} maxLength={prompt.maxLength} />
+        <EssayEditor minLength={prompt.minLength} maxLength={prompt.maxLength} limitMessage={limitMessage} />
       </div>
       <SignOutButton />
     </>

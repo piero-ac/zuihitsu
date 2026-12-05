@@ -1,3 +1,4 @@
+import { recordGrading } from "./daily-limit";
 import { pool } from "./db";
 import type { GradeResult } from "./grading";
 import type { LearnerLevel } from "./learner-level";
@@ -12,13 +13,18 @@ export type GradedEssay = {
   grade: GradeResult;
 };
 
-/** Saves an Essay with its Grade, together: a Grade is saved only once fully produced. */
+/**
+ * Saves an Essay with its Grade, together: a Grade is saved only once fully
+ * produced. The same transaction counts the grading toward the daily limit.
+ */
 export async function saveGradedEssay(input: {
   learnerId: string;
   learnerLevel: LearnerLevel;
   prompt: Prompt;
   text: string;
   grade: GradeResult;
+  /** From the app clock (`now()`), so a controlled clock under E2E applies. */
+  gradedAt: Date;
 }): Promise<string> {
   const client = await pool.connect();
   try {
@@ -33,6 +39,7 @@ export async function saveGradedEssay(input: {
       JSON.stringify(input.grade.targetItems),
       input.grade.complete,
     ]);
+    await recordGrading(client, input.learnerId, input.gradedAt);
     await client.query("COMMIT");
     return essayId;
   } catch (err) {

@@ -42,5 +42,7 @@ export const testEnv = {
     // Fake credentials: they make the Google button appear. Tests stub Google itself.
     GOOGLE_CLIENT_ID: "e2e-google-client-id.apps.googleusercontent.com",
     GOOGLE_CLIENT_SECRET: "e2e-google-client-secret",
+    // Lets tests set "now" per browser with a cookie (support/clock.ts).
+    ZUIHITSU_TEST_CLOCK: "1",
   },
 };

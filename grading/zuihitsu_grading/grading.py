@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 from .detection import VocabItem, detect_vocab
 from .length import LengthCheck, check_length
-from .llm import ItemJudgement, ItemToJudge, Judge
+from .llm import ItemJudgement, ItemToJudge, Judge, LlmError
 from .resolution import TargetItemState, resolve_state
 
 
@@ -40,11 +40,12 @@ def grade_essay(
         raise LengthOutOfRange(length)
 
     detected = detect_vocab(essay, vocab_items)
-    judgements = judge.judge(
-        essay=essay,
-        learner_level=learner_level,
-        items=[ItemToJudge(i.id, i.word, i.reading, i.id in detected) for i in vocab_items],
-    )
+    items = [ItemToJudge(i.id, i.word, i.reading, i.id in detected) for i in vocab_items]
+    # A failed or malformed LLM response is retried once; a second LlmError propagates.
+    try:
+        judgements = judge.judge(essay=essay, learner_level=learner_level, items=items)
+    except LlmError:
+        judgements = judge.judge(essay=essay, learner_level=learner_level, items=items)
     results = []
     for item in vocab_items:
         j = judgements.get(item.id, ItemJudgement(correct=None, clear_attempt=False))
