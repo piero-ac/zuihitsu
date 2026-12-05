@@ -3,17 +3,17 @@ import { signInWithLevel } from "../support/learner";
 import { scriptLlm } from "../support/stub-llm";
 
 // Each Essay has a city unique to its test (札幌, 京都), since stub scripts are global.
-// Both use every Vocab Item of the N5 Prompt (旅行, 食べる, 写真, 友達).
+// Both use every Target Item of the N5 Prompt (旅行, 食べる, 写真, 友達; 〜ている, 〜てから, 〜たことがある).
 
 const SAPPORO_ESSAY =
-  "先週、友達と札幌へ旅行しました。雪がとてもきれいでした。毎日おいしいラーメンを食べました。" +
-  "雪の町で写真をたくさんとりました。友達は写真がとても上手です。夜はホテルでゆっくりしました。" +
-  "また札幌に行きたいと思います。とても楽しい旅行でした。";
+  "先週、友達と札幌へ旅行しました。札幌へは行ったことがありませんでした。雪がとてもきれいでした。" +
+  "毎日おいしいラーメンを食べました。雪の町で写真をたくさんとりました。友達は今もその写真を大切にしています。" +
+  "ホテルに着いてから、夜はゆっくりしました。また札幌に行きたいと思います。";
 
 const KYOTO_ESSAY =
-  "先月、友達と京都へ旅行しました。お寺がとてもきれいでした。毎日おいしいとうふを食べました。" +
-  "古いお寺で写真をたくさんとりました。友達は写真がとても上手です。夜は旅館でゆっくりしました。" +
-  "また京都に行きたいと思います。とても楽しい旅行でした。";
+  "先月、友達と京都へ旅行しました。京都へ行ったことがなかったので、楽しみにしていました。" +
+  "お寺がとてもきれいでした。毎日おいしいとうふを食べました。古いお寺で写真をたくさんとりました。" +
+  "旅館に着いてから、夜はゆっくりしました。また京都に行きたいと思います。";
 
 function annotation(page: Page, text: string) {
   return page.getByRole("region", { name: "Annotations" }).getByRole("article").filter({ hasText: text });

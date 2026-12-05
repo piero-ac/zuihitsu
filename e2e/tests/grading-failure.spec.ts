@@ -2,14 +2,14 @@ import { expect, test, type Page } from "@playwright/test";
 import { signInWithLevel } from "../support/learner";
 import { scriptLlm } from "../support/stub-llm";
 
-// The hard-coded N5 Prompt (100字 to 300字). Each test uses its own Essay so
+// The N5 Prompt from the seeded snapshot (100字 to 300字): 4 Vocab Items and 〜ている, 〜てから, 〜たことがある. Each test uses its own Essay so
 // stub scripts from parallel tests don't collide.
 
-// Just over 100字.
+// 118字. Uses every Target Item, so Complete.
 const NARA_ESSAY =
-  "先週、友達と奈良へ旅行しました。奈良公園でしかにせんべいをあげました。しかはとてもかわいかったです。" +
-  "お寺の前で写真をたくさんとりました。昼ごはんにうどんを食べました。とても楽しい一日でした。" +
-  "天気もとてもよかったです。また奈良へ行きたいです。";
+  "先週、友達と奈良へ旅行しました。奈良へ行ったことがなかったので、とても楽しみにしていました。" +
+  "奈良公園に着いてから、しかにせんべいをあげました。お寺の前で写真をたくさんとりました。" +
+  "昼ごはんにうどんを食べました。とても楽しい一日でした。また奈良へ行きたいです。";
 
 // Just over 100字.
 const OKINAWA_ESSAY =

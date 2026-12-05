@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { signInByMagicLink, signInWithLevel } from "../support/learner";
 
-// The hard-coded N5 Prompt: 旅行, 食べる, 写真, 友達; 100字 to 300字.
+// The N5 Prompt from the seeded snapshot: 旅行, 食べる, 写真, 友達 and 〜ている, 〜てから, 〜たことがある; 100字 to 300字.
 // Under the unscripted stub LLM, every detected Target Item is judged correct.
 
 // 120字. No 写真, so Not Complete.
@@ -10,11 +10,11 @@ const KYOTO_ESSAY =
   "昼ごはんに、おいしいそばを食べました。夜は旅館にとまって、おふろに入りました。" +
   "また友達といっしょに京都へ行きたいです。来年は大阪にも行きたいと思います。";
 
-// 118字. Uses every Vocab Item, so Complete.
+// 123字. Uses every Target Item (Vocab Items and 〜ている, 〜てから, 〜たことがある), so Complete.
 const HOKKAIDO_ESSAY =
-  "先月、友達と北海道へ旅行しました。北海道はとても寒かったですが、雪がきれいでした。毎日おいしい魚やラーメンを食べました。" +
-  "有名な時計台の前で、写真をたくさんとりました。友達はカメラがとても上手です。" +
-  "また冬に北海道へ行きたいと思います。とても楽しい旅行でした。";
+  "先月、友達と北海道へ旅行しました。北海道は初めてでしたが、友達は前に行ったことがありました。" +
+  "ホテルに着いてから、おいしい魚やラーメンを食べました。有名な時計台の前で、写真をたくさんとりました。" +
+  "友達は今もその写真を大切にしています。また冬に北海道へ行きたいと思います。";
 
 async function submitEssay(page: Page, text: string) {
   await page.goto("/prompt");
