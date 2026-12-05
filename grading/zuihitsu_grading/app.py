@@ -3,20 +3,27 @@
 POST /grade
   { "essay": str, "learnerLevel": "N5",
     "prompt": { "minLength": int, "maxLength": int,
-                "targetItems": [{ "kind": "vocab", "id", "word", "reading", "otherForms": [] }] } }
+                "targetItems": [ { "kind": "vocab", "id", "word", "reading", "otherForms": [] }
+                               | { "kind": "grammar", "id", "pattern", "meaning", "formation" } ] } }
   200 { "targetItems": [{ "id", "state": "satisfied" | "attempted" | "missing" }], "complete": bool }
   422 { "error": "length_out_of_range", "reason": "too_short" | "too_long" }
+  422 { "error": "unknown_grammar_point", "id" } for a Grammar Point that isn't live
   502 { "error": "llm_failed" }
-  401 { "error": "unauthorized" } unless the request carries
-      `Authorization: Bearer <GRADING_SHARED_SECRET>`, so only the web app can call it.
+GET /grammar-points
+  200 { "grammarPoints": [{ "id", "level": "N5" }] }: the live Grammar Points, i.e.
+      those whose Detection Rule passed all its test sentences when the service
+      started (rules.RuleBook). The web app offers only these in Prompts.
+Both need `Authorization: Bearer <GRADING_SHARED_SECRET>` (else 401 { "error": "unauthorized" }),
+so only the web app can call the service.
 GET /health -> 200 { "ok": true } (open, for the platform's health check)
 
 Run: GRADING_SHARED_SECRET=... uvicorn --factory zuihitsu_grading.app:app_from_env
 """
 
+import logging
 import os
 import secrets
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, Header
 from fastapi.concurrency import run_in_threadpool
@@ -24,8 +31,11 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from .detection import VocabItem
-from .grading import LengthOutOfRange, grade_essay
+from .grading import GrammarPoint, LengthOutOfRange, TargetItem, grade_essay
 from .llm import AnthropicJudge, Judge, LlmError
+from .rules import RuleBook
+
+log = logging.getLogger(__name__)
 
 
 class VocabTargetItem(BaseModel):
@@ -36,10 +46,18 @@ class VocabTargetItem(BaseModel):
     otherForms: list[str] = Field(default_factory=list)
 
 
+class GrammarTargetItem(BaseModel):
+    kind: Literal["grammar"]
+    id: str
+    pattern: str
+    meaning: str = ""
+    formation: str = ""
+
+
 class PromptIn(BaseModel):
     minLength: int
     maxLength: int
-    targetItems: list[VocabTargetItem]
+    targetItems: list[Annotated[VocabTargetItem | GrammarTargetItem, Field(discriminator="kind")]]
 
 
 class GradeRequest(BaseModel):
@@ -52,10 +70,30 @@ class Unauthorized(Exception):
     pass
 
 
-def create_app(judge: Judge, *, shared_secret: str | None) -> FastAPI:
+class UnknownGrammarPoint(Exception):
+    def __init__(self, id: str):
+        super().__init__(id)
+        self.id = id
+
+
+def create_app(judge: Judge, *, shared_secret: str | None, rule_book: RuleBook | None = None) -> FastAPI:
+    """`rule_book` defaults to the rule files in zuihitsu_grading/grammar_rules."""
     if not shared_secret:
         raise ValueError("GRADING_SHARED_SECRET must be set: only the web app may call the grading service")
     expected = f"Bearer {shared_secret}".encode()
+
+    # The gate (ADR 0002): a rule that fails its test sentences is never offered or graded.
+    rules = rule_book if rule_book is not None else RuleBook.load()
+    for id, failures in rules.failing.items():
+        log.warning("Grammar Point %s is not live: %s", id, "; ".join(failures))
+
+    def target_item(i: VocabTargetItem | GrammarTargetItem) -> TargetItem:
+        if isinstance(i, VocabTargetItem):
+            return VocabItem(i.id, i.word, i.reading, tuple(i.otherForms))
+        rule = rules.live.get(i.id)
+        if rule is None:
+            raise UnknownGrammarPoint(i.id)
+        return GrammarPoint(rule, i.pattern, i.meaning, i.formation)
 
     def require_web_app(authorization: str = Header(default="")):
         if not secrets.compare_digest(authorization.encode(), expected):
@@ -68,21 +106,28 @@ def create_app(judge: Judge, *, shared_secret: str | None) -> FastAPI:
     async def unauthorized(_request, _exc):
         return JSONResponse({"error": "unauthorized"}, status_code=401)
 
+    @app.exception_handler(UnknownGrammarPoint)
+    async def unknown_grammar_point(_request, exc: UnknownGrammarPoint):
+        return JSONResponse({"error": "unknown_grammar_point", "id": exc.id}, status_code=422)
+
     @app.get("/health")
     def health():
         return {"ok": True}
 
+    @app.get("/grammar-points", dependencies=[Depends(require_web_app)])
+    def grammar_points():
+        return {"grammarPoints": [{"id": r.id, "level": r.level} for r in rules.live.values()]}
+
     @app.post("/grade", dependencies=[Depends(require_web_app)])
     async def grade(req: GradeRequest):
+        items = [target_item(i) for i in req.prompt.targetItems]
         try:
             # Sudachi and the LLM call are blocking, so grade off the event loop.
             g = await run_in_threadpool(
                 grade_essay,
                 essay=req.essay,
                 learner_level=req.learnerLevel,
-                vocab_items=[
-                    VocabItem(i.id, i.word, i.reading, tuple(i.otherForms)) for i in req.prompt.targetItems
-                ],
+                target_items=items,
                 min_length=req.prompt.minLength,
                 max_length=req.prompt.maxLength,
                 judge=judge,

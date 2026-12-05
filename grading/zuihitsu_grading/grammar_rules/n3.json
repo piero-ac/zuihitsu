@@ -1,0 +1,215 @@
+{
+  "level": "N3",
+  "grammar_points": [
+    {
+      "id": "wake-da",
+      "pattern": "〜わけだ",
+      "wikibooks": null
+    },
+    {
+      "id": "wake-de-wa-nai",
+      "pattern": "〜わけではない",
+      "wikibooks": null
+    },
+    {
+      "id": "mono-da",
+      "pattern": "〜ものだ",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "koto-wa-nai",
+      "pattern": "〜ことはない",
+      "wikibooks": null
+    },
+    {
+      "id": "you-to-suru",
+      "pattern": "〜ようとする",
+      "wikibooks": null
+    },
+    {
+      "id": "ni-tsuite",
+      "pattern": "〜について",
+      "wikibooks": null
+    },
+    {
+      "id": "ni-yotte-ni-yoru",
+      "pattern": "〜によって / 〜による",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "ni-yoru-to-ni-yoreba",
+      "pattern": "〜によると / 〜によれば",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "dake-de-naku",
+      "pattern": "〜だけでなく",
+      "wikibooks": null
+    },
+    {
+      "id": "rashii-typical-of",
+      "pattern": "〜らしい（typical of）",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "ppoi",
+      "pattern": "〜っぽい",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "teki",
+      "pattern": "〜的",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "you-na-you-ni-like",
+      "pattern": "〜ような / 〜ように（like）",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "ni-chigai-nai",
+      "pattern": "〜に違いない",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "ki-ga-suru",
+      "pattern": "〜気がする",
+      "wikibooks": null
+    },
+    {
+      "id": "zu-ni",
+      "pattern": "〜ずに",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "mama",
+      "pattern": "〜まま",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "uchi-ni",
+      "pattern": "〜うちに",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "ba-hodo",
+      "pattern": "〜ば〜ほど",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "hodo",
+      "pattern": "〜ほど",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "sae",
+      "pattern": "〜さえ",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "sae-ba",
+      "pattern": "〜さえ〜ば",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "koso",
+      "pattern": "〜こそ",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "to-shite",
+      "pattern": "〜として",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "ni-totte",
+      "pattern": "〜にとって",
+      "wikibooks": null
+    },
+    {
+      "id": "ni-kanshite-ni-kansuru",
+      "pattern": "〜に関して / 〜に関する",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "kawari-ni",
+      "pattern": "〜代わりに",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "tabi-ni",
+      "pattern": "〜たびに",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "okage-de",
+      "pattern": "〜おかげで",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "sei-de",
+      "pattern": "〜せいで",
+      "wikibooks": null
+    },
+    {
+      "id": "ta-totan-ta-totan-ni",
+      "pattern": "〜たとたん / 〜たとたんに",
+      "wikibooks": null
+    },
+    {
+      "id": "te-shou-ga-nai-te-shikata-ga-nai",
+      "pattern": "〜てしょうがない / 〜てしかたがない",
+      "wikibooks": null
+    },
+    {
+      "id": "te-hajimete",
+      "pattern": "〜てはじめて",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "te-bakari-iru",
+      "pattern": "〜てばかりいる",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "to-sureba-to-shitara",
+      "pattern": "〜とすれば / 〜としたら",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "tte",
+      "pattern": "〜って",
+      "wikibooks": null
+    },
+    {
+      "id": "to-iu-koto-da",
+      "pattern": "〜ということだ",
+      "wikibooks": null
+    },
+    {
+      "id": "kuse-ni",
+      "pattern": "〜くせに",
+      "wikibooks": null
+    },
+    {
+      "id": "gachi",
+      "pattern": "〜がち",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "furi-o-suru",
+      "pattern": "〜ふりをする",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "beki-da-beki-de-wa-nai",
+      "pattern": "〜べきだ / 〜べきではない",
+      "wikibooks": null
+    },
+    {
+      "id": "ni-taishite",
+      "pattern": "〜に対して",
+      "wikibooks": null
+    }
+  ]
+}

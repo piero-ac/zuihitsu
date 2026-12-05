@@ -9,7 +9,7 @@ which speaks the same API.
 
 import json
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 
 import httpx
@@ -22,9 +22,10 @@ class LlmError(Exception):
 @dataclass(frozen=True)
 class ItemToJudge:
     id: str
-    word: str
-    reading: str
     detected: bool
+    # What the LLM is told the item is: {"kind": "vocab", "word", "reading"}
+    # or {"kind": "grammar", "pattern", "meaning", "formation"}.
+    description: dict = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -70,7 +71,7 @@ TOOL = {
     },
 }
 
-INSTRUCTIONS = """You grade a Japanese learner's Essay. The learner was asked to use the Target Items listed in the JSON below.
+INSTRUCTIONS = """You grade a Japanese learner's Essay. The learner was asked to use the Target Items listed in the JSON below: Vocab Items ("kind": "vocab", a word) and Grammar Points ("kind": "grammar", a pattern with its meaning and how it attaches).
 "detected": true means a morphological analyser found the item in the Essay. For each detected item, judge whether it is used correctly and naturally (set "correct"). Words written in kana instead of kanji are fine.
 For each undetected item, set "clear_attempt" to true only if the learner clearly tried to use it but wrote it so wrongly the analyser missed it.
 Call the report_target_items tool with one entry per Target Item."""
@@ -95,7 +96,7 @@ class AnthropicJudge:
             "essay": essay,
             "learnerLevel": learner_level,
             "targetItems": [
-                {"id": i.id, "word": i.word, "reading": i.reading, "detected": i.detected} for i in items
+                {"id": i.id, **i.description, "detected": i.detected} for i in items
             ],
         }
         body = {

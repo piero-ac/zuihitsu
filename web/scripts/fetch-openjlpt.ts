@@ -1,5 +1,5 @@
 /**
- * Vendors an OpenJLPT snapshot (vocab and kanji, all levels) into
+ * Vendors an OpenJLPT snapshot (vocab, kanji and grammar, all levels) into
  * web/data/openjlpt/, pinned by commit SHA, with a manifest of sha256 hashes.
  * Run this only to update the snapshot deliberately (ADR 0001: about monthly),
  * then commit the result and run `db:import-openjlpt`. Nothing fetches
@@ -14,7 +14,7 @@ import { dirname, join } from "node:path";
 const REPO = "evanclan/OpenJLPT";
 const LEVELS = ["n5", "n4", "n3", "n2", "n1"];
 const FILES = [
-  ...["vocab", "kanji"].flatMap((kind) => LEVELS.map((l) => `data/json/${kind}/${l}.json`)),
+  ...["vocab", "kanji", "grammar"].flatMap((kind) => LEVELS.map((l) => `data/json/${kind}/${l}.json`)),
   "data/json/meta.json",
   "NOTICE.md",
   "LICENSE",

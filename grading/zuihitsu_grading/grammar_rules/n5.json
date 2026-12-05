@@ -1,0 +1,294 @@
+{
+  "level": "N5",
+  "grammar_points": [
+    {
+      "id": "mashou",
+      "pattern": "〜ましょう",
+      "wikibooks": "N5"
+    },
+    {
+      "id": "mashou-ka",
+      "pattern": "〜ましょうか",
+      "wikibooks": "N5"
+    },
+    {
+      "id": "masen-ka",
+      "pattern": "〜ませんか",
+      "wikibooks": "N5"
+    },
+    {
+      "id": "tai",
+      "pattern": "〜たい",
+      "wikibooks": "N5",
+      "rule": {
+        "sequences": [
+          "たい:助動詞"
+        ],
+        "derived_from": "jplens:tai",
+        "should_match": [
+          "日本へ行きたいです。",
+          "冷たい水が飲みたい。",
+          "すしを食べたかった。",
+          "今日は何もしたくない。"
+        ],
+        "near_misses": [
+          "この水は冷たいです。",
+          "このかばんは重たい。",
+          "毎日たいへんです。",
+          "昨日、たいを食べました。"
+        ]
+      }
+    },
+    {
+      "id": "ga-hoshii",
+      "pattern": "〜がほしい",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "o-kudasai",
+      "pattern": "〜をください",
+      "wikibooks": null
+    },
+    {
+      "id": "te-kudasai",
+      "pattern": "〜てください",
+      "wikibooks": "N5",
+      "rule": {
+        "sequences": [
+          "て|で:接続助詞 ください|下さい;命令形",
+          "て|で:接続助詞 ください|下さい ませ ん|ぬ か"
+        ],
+        "derived_from": "jplens:tekudasai",
+        "should_match": [
+          "ここに名前を書いてください。",
+          "ゆっくり話して下さい。",
+          "この本を読んでくださいね。",
+          "窓を開けてくださいませんか。"
+        ],
+        "near_misses": [
+          "水をください。",
+          "りんごを三つ下さい。",
+          "先生が説明してくださいました。"
+        ]
+      }
+    },
+    {
+      "id": "naide-kudasai",
+      "pattern": "〜ないでください",
+      "wikibooks": "N5"
+    },
+    {
+      "id": "te-mo-ii",
+      "pattern": "〜てもいい",
+      "wikibooks": "N5"
+    },
+    {
+      "id": "te-wa-ikenai",
+      "pattern": "〜てはいけない",
+      "wikibooks": "N5"
+    },
+    {
+      "id": "nakereba-naranai-nakute-wa-ikenai",
+      "pattern": "〜なければならない / 〜なくてはいけない",
+      "wikibooks": "N5"
+    },
+    {
+      "id": "nakute-mo-ii",
+      "pattern": "〜なくてもいい",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "te-iru",
+      "pattern": "〜ている",
+      "wikibooks": "N5",
+      "rule": {
+        "sequences": [
+          "て|で:接続助詞 いる:動詞",
+          "てる|でる:助動詞"
+        ],
+        "derived_from": "jplens:teiru",
+        "should_match": [
+          "今、本を読んでいます。",
+          "父は銀行で働いていました。",
+          "まだ宿題をしていない。",
+          "弟はテレビを見てる。",
+          "友達と電話で話してました。"
+        ],
+        "near_misses": [
+          "家に猫がいます。",
+          "一人でいるのが好きです。",
+          "明日は一日中家にいる。"
+        ]
+      }
+    },
+    {
+      "id": "te-kara",
+      "pattern": "〜てから",
+      "wikibooks": "N5",
+      "rule": {
+        "sequences": [
+          "て|で:接続助詞 から:格助詞"
+        ],
+        "derived_from": "jplens:tekara",
+        "should_match": [
+          "ご飯を食べてから出かけます。",
+          "本を読んでから寝ました。",
+          "日本に来てから、三年になります。"
+        ],
+        "near_misses": [
+          "雨だから、家にいます。",
+          "学校から帰りました。",
+          "寒いですから、窓を閉めてください。"
+        ]
+      }
+    },
+    {
+      "id": "tari-tari-suru",
+      "pattern": "〜たり〜たりする",
+      "wikibooks": "N5"
+    },
+    {
+      "id": "ta-koto-ga-aru",
+      "pattern": "〜たことがある",
+      "wikibooks": "N5",
+      "rule": {
+        "sequences": [
+          "た:助動詞 こと|事 が|は|も? ある|ない"
+        ],
+        "derived_from": "jplens:takotogaaru",
+        "should_match": [
+          "富士山に登ったことがあります。",
+          "日本の歌を歌ったことがある。",
+          "すしを食べたことはありません。",
+          "そんな映画は見たことない。",
+          "読んだ事があります。"
+        ],
+        "near_misses": [
+          "休みの日は、昼まで寝ることがあります。",
+          "昨日見たことを友達に話しました。",
+          "時々、朝ご飯を食べないことがあります。"
+        ]
+      }
+    },
+    {
+      "id": "mae-ni",
+      "pattern": "〜前に",
+      "wikibooks": "N5"
+    },
+    {
+      "id": "ato-de",
+      "pattern": "〜後で",
+      "wikibooks": null
+    },
+    {
+      "id": "nagara",
+      "pattern": "〜ながら（while）",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "ni-iku",
+      "pattern": "〜に行く",
+      "wikibooks": "N5"
+    },
+    {
+      "id": "ga-suki-ga-kirai",
+      "pattern": "〜が好き / 〜が嫌い",
+      "wikibooks": "N5"
+    },
+    {
+      "id": "ga-jouzu-ga-heta",
+      "pattern": "〜が上手 / 〜が下手",
+      "wikibooks": "N5"
+    },
+    {
+      "id": "kara-reason",
+      "pattern": "〜から（reason）",
+      "wikibooks": "N5"
+    },
+    {
+      "id": "ga-but",
+      "pattern": "〜が（but）",
+      "wikibooks": null
+    },
+    {
+      "id": "deshou",
+      "pattern": "〜でしょう",
+      "wikibooks": "N5"
+    },
+    {
+      "id": "ku-naru-ni-naru",
+      "pattern": "〜くなる / 〜になる",
+      "wikibooks": "N5"
+    },
+    {
+      "id": "mada-te-inai",
+      "pattern": "まだ〜ていない",
+      "wikibooks": "N5"
+    },
+    {
+      "id": "mou-ta",
+      "pattern": "もう〜た",
+      "wikibooks": null
+    },
+    {
+      "id": "amari-nai",
+      "pattern": "あまり〜ない",
+      "wikibooks": null
+    },
+    {
+      "id": "zenzen-nai",
+      "pattern": "全然〜ない",
+      "wikibooks": null
+    },
+    {
+      "id": "dake",
+      "pattern": "〜だけ",
+      "wikibooks": null
+    },
+    {
+      "id": "kurai-gurai",
+      "pattern": "〜くらい / 〜ぐらい（approximately）",
+      "wikibooks": null
+    },
+    {
+      "id": "nani-mo-nai-dare-mo-nai",
+      "pattern": "何も〜ない / 誰も〜ない",
+      "wikibooks": null
+    },
+    {
+      "id": "nani-ka-dare-ka-doko-ka",
+      "pattern": "何か / 誰か / どこか",
+      "wikibooks": null
+    },
+    {
+      "id": "kute-de",
+      "pattern": "〜くて / 〜で",
+      "wikibooks": null
+    },
+    {
+      "id": "yori",
+      "pattern": "〜より",
+      "wikibooks": "N5"
+    },
+    {
+      "id": "no-hou-ga-yori",
+      "pattern": "〜の方が〜より",
+      "wikibooks": "N5"
+    },
+    {
+      "id": "to-to-dochira-ga",
+      "pattern": "〜と〜とどちらが",
+      "wikibooks": null
+    },
+    {
+      "id": "no-naka-de-ga-ichiban",
+      "pattern": "〜の中で〜が一番",
+      "wikibooks": "N5"
+    },
+    {
+      "id": "ni-frequency",
+      "pattern": "〜に（frequency）",
+      "wikibooks": "N4"
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "level": "N4",
+  "grammar_points": [
+    {
+      "id": "te-ageru",
+      "pattern": "〜てあげる",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "te-kureru",
+      "pattern": "〜てくれる",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "te-morau",
+      "pattern": "〜てもらう",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "te-iku",
+      "pattern": "〜ていく",
+      "wikibooks": null
+    },
+    {
+      "id": "te-kuru",
+      "pattern": "〜てくる",
+      "wikibooks": null
+    },
+    {
+      "id": "te-shimau-chau",
+      "pattern": "〜てしまう / 〜ちゃう",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "te-oku",
+      "pattern": "〜ておく",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "te-miru",
+      "pattern": "〜てみる",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "te-aru",
+      "pattern": "〜てある",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "toki",
+      "pattern": "〜とき",
+      "wikibooks": null
+    },
+    {
+      "id": "sou-da-appearance",
+      "pattern": "〜そうだ（appearance）",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "sou-da-hearsay",
+      "pattern": "〜そうだ（hearsay）",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "rashii",
+      "pattern": "〜らしい（hearsay/conjecture）",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "mitai",
+      "pattern": "〜みたい",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "sugiru",
+      "pattern": "〜すぎる",
+      "wikibooks": "N5"
+    },
+    {
+      "id": "tsumori",
+      "pattern": "〜つもり",
+      "wikibooks": "N5"
+    },
+    {
+      "id": "koto-ni-suru",
+      "pattern": "〜ことにする",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "koto-ni-naru",
+      "pattern": "〜ことになる",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "koto-ga-dekiru",
+      "pattern": "〜ことができる",
+      "wikibooks": null
+    },
+    {
+      "id": "eru-rareru-potential",
+      "pattern": "〜える / 〜られる（potential）",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "reru-rareru-passive",
+      "pattern": "〜れる / 〜られる（passive）",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "seru-saseru",
+      "pattern": "〜せる / 〜させる",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "you-to-omou",
+      "pattern": "〜(よ)うと思う",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "nasai",
+      "pattern": "〜なさい",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "ba",
+      "pattern": "〜ば",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "tara",
+      "pattern": "〜たら",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "nara",
+      "pattern": "〜なら",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "to",
+      "pattern": "〜と（conditional）",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "te-mo-de-mo",
+      "pattern": "〜ても / 〜でも",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "noni-although",
+      "pattern": "〜のに（although）",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "node",
+      "pattern": "〜ので",
+      "wikibooks": "N5"
+    },
+    {
+      "id": "shi",
+      "pattern": "〜し",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "tame-ni",
+      "pattern": "〜ために",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "you-ni-suru",
+      "pattern": "〜ようにする",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "you-ni-naru",
+      "pattern": "〜ようになる",
+      "wikibooks": "N3"
+    },
+    {
+      "id": "te-hoshii",
+      "pattern": "〜てほしい",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "kamo-shirenai",
+      "pattern": "〜かもしれない",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "hazu-da",
+      "pattern": "〜はずだ",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "n-desu-no-desu",
+      "pattern": "〜んです / 〜のです",
+      "wikibooks": "N5"
+    },
+    {
+      "id": "ka-dou-ka",
+      "pattern": "〜かどうか",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "yasui-nikui",
+      "pattern": "〜やすい / 〜にくい",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "hou-ga-ii",
+      "pattern": "〜ほうがいい",
+      "wikibooks": "N5"
+    },
+    {
+      "id": "nai-to-ikenai-nakucha",
+      "pattern": "〜ないといけない / 〜なくちゃ",
+      "wikibooks": "N5"
+    },
+    {
+      "id": "naide",
+      "pattern": "〜ないで",
+      "wikibooks": "N4"
+    },
+    {
+      "id": "shika-nai",
+      "pattern": "〜しか〜ない",
+      "wikibooks": "N4"
+    }
+  ]
+}
