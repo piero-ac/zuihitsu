@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { requireLearner } from "@/lib/auth";
 import { findGradedEssay } from "@/lib/essays";
 import type { TargetItemState } from "@/lib/grading";
+import { ConfirmButton } from "../../confirm-button";
+import { deleteEssayAction } from "./actions";
 
 const STATE_LABEL: Record<TargetItemState, string> = {
   satisfied: "Satisfied",
@@ -43,8 +45,14 @@ export default async function EssayPage({ params }: PageProps<"/essays/[id]">) {
           {essay.text}
         </p>
       </section>
+      <ConfirmButton
+        label="Delete this Essay"
+        question="Delete this Essay and its Grade permanently?"
+        confirmLabel="Yes, delete it"
+        action={deleteEssayAction.bind(null, essay.id)}
+      />
       <p>
-        <Link href="/prompt">Back to your Prompt</Link>
+        <Link href="/essays">Your Essays</Link> · <Link href="/prompt">Back to your Prompt</Link>
       </p>
     </>
   );

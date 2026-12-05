@@ -13,6 +13,9 @@ export default async function PromptPage() {
       <p>
         Learner Level: {learner.learnerLevel} (<Link href="/level">Change Learner Level</Link>)
       </p>
+      <nav aria-label="Learner">
+        <Link href="/essays">Your Essays</Link> · <Link href="/account">Account</Link>
+      </nav>
       <div className="writing">
         {/* Sticky, so the Prompt stays visible while writing. */}
         <aside className="prompt" aria-label="Prompt">

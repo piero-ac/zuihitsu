@@ -85,6 +85,7 @@ Postgres data is in tmpfs: `docker compose down` wipes both `zuihitsu_dev` and `
 - `learnerLevel` is a Better Auth `user` additional field with `input: false`: clients can't set it through `/api/auth/*`. Change it only through `setLearnerLevel()`, which is called from the validated server action on `/level`.
 - Page guards are `requireLearner()` (signed in) and `requireLearnerWithLevel()` (signed in and has a level, else redirect to `/level`).
 - Migrations come from `pnpm --filter web db:migrate` (`web/scripts/migrate.ts`). It runs Better Auth's schema migration first, then applies `web/migrations/*.sql` once each in filename order (tracked in `app_migration`). Add app tables as new numbered SQL files (`0001_essays.sql` holds `essay` and `grade`; next is `0002_...`). Better Auth tables use camelCase quoted columns (`"user".id`, `"userId"`).
+- Deletion relies on FK cascades. Deleting an account is one `DELETE FROM "user"` (`deleteLearnerAccount()` in `web/src/lib/auth.ts`), and deleting an Essay is one `DELETE FROM essay` (`deleteEssay()` in `web/src/lib/essays.ts`). Any new table of Learner data must reference `"user"(id)` or `essay(id)` with `ON DELETE CASCADE`, or deletion will fail or leave data behind. Data derived from an Essay (e.g. Target Item History rows) should reference `essay(id)` so it goes when the Essay is deleted.
 
 ## Check Google sign-in by hand
 

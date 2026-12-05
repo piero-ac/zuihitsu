@@ -43,6 +43,40 @@ export async function saveGradedEssay(input: {
   }
 }
 
+export type EssaySummary = {
+  id: string;
+  /** The start of the Essay's text, to tell Essays apart in the history. */
+  opening: string;
+  submittedAt: Date;
+  complete: boolean;
+};
+
+/** A Learner's graded Essays, newest first. */
+export async function listGradedEssays(learnerId: string): Promise<EssaySummary[]> {
+  const { rows } = await pool.query(
+    `SELECT e.id, left(e.text, 30) AS opening, e.submitted_at, g.complete
+       FROM essay e JOIN grade g ON g.essay_id = e.id
+      WHERE e.learner_id = $1
+      ORDER BY e.submitted_at DESC, e.id`,
+    [learnerId],
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    opening: row.opening,
+    submittedAt: row.submitted_at,
+    complete: row.complete,
+  }));
+}
+
+/**
+ * Permanently deletes a Learner's own Essay. Its Grade and anything else derived
+ * from it go with it through `ON DELETE CASCADE` on `essay(id)`.
+ */
+export async function deleteEssay(learnerId: string, essayId: string): Promise<void> {
+  if (!/^[0-9a-f-]{36}$/i.test(essayId)) return;
+  await pool.query("DELETE FROM essay WHERE id = $1 AND learner_id = $2", [essayId, learnerId]);
+}
+
 /** A Learner's own graded Essay, or null if it doesn't exist or isn't theirs. */
 export async function findGradedEssay(learnerId: string, essayId: string): Promise<GradedEssay | null> {
   if (!/^[0-9a-f-]{36}$/i.test(essayId)) return null;
