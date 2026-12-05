@@ -81,7 +81,8 @@ test("a submitted Essay shows Satisfied, Attempted and Missing Target Items, and
 
   await essayBox(page).fill(KYOTO_ESSAY);
   await submitButton(page).click();
-  await expect(page.getByRole("status")).toHaveText("Grading your Essay…");
+  // Filtered: next dev can show its own "Rendering..." status while compiling.
+  await expect(page.getByRole("status").filter({ hasText: "Grading your Essay…" })).toBeVisible();
 
   await expect(page.getByRole("heading", { name: "Your Grade" })).toBeVisible();
   await expect(targetItem(page, "旅行")).toContainText("Satisfied"); // written as りょこう

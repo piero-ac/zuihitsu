@@ -5,9 +5,32 @@ import type { Prompt } from "./prompt";
 
 export type TargetItemState = "satisfied" | "attempted" | "missing";
 
+export type AnnotationCategory =
+  | "particle"
+  | "conjugation"
+  | "word_choice"
+  | "kanji_spelling"
+  | "politeness_level"
+  | "naturalness";
+
+export type Annotation = {
+  /** Code-point offsets into the Essay, end exclusive. */
+  start: number;
+  end: number;
+  category: AnnotationCategory;
+  severity: "error" | "suggestion";
+  explanation: string;
+  alternatives: { text: string; aboveLevel: boolean }[];
+};
+
 export type GradeResult = {
   targetItems: { id: string; state: TargetItemState }[];
   complete: boolean;
+  /** In Essay order. */
+  annotations: Annotation[];
+  overallFeedback: string;
+  /** Padding, repetition or filler; a flagged Essay is not Complete. */
+  padding: { flagged: boolean; explanation: string | null };
 };
 
 export type GradingOutcome =
@@ -31,6 +54,8 @@ export async function gradeEssay(essay: string, learnerLevel: LearnerLevel, prom
         prompt: {
           minLength: prompt.minLength,
           maxLength: prompt.maxLength,
+          // Polite until Prompts carry their own Politeness Level (N3 Learners will choose).
+          politenessLevel: "polite",
           targetItems: prompt.targetItems.map(({ kind, id, word, reading, otherForms }) => ({
             kind,
             id,

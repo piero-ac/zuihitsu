@@ -1,7 +1,12 @@
 import { pool } from "./db";
-import type { GradeResult } from "./grading";
+import type { Annotation, GradeResult } from "./grading";
 import type { LearnerLevel } from "./learner-level";
 import type { Prompt } from "./prompt";
+
+/** A saved Annotation, with the stable id Reports point at. */
+export type StoredAnnotation = Annotation & { id: string };
+
+export type StoredGrade = Omit<GradeResult, "annotations"> & { annotations: StoredAnnotation[] };
 
 export type GradedEssay = {
   id: string;
@@ -9,7 +14,7 @@ export type GradedEssay = {
   learnerLevel: LearnerLevel;
   prompt: Prompt;
   submittedAt: Date;
-  grade: GradeResult;
+  grade: StoredGrade;
 };
 
 /** Saves an Essay with its Grade, together: a Grade is saved only once fully produced. */
@@ -28,11 +33,27 @@ export async function saveGradedEssay(input: {
       [input.learnerId, input.learnerLevel, JSON.stringify(input.prompt), input.text],
     );
     const essayId = rows[0].id;
-    await client.query("INSERT INTO grade (essay_id, target_items, complete) VALUES ($1, $2, $3)", [
-      essayId,
-      JSON.stringify(input.grade.targetItems),
-      input.grade.complete,
-    ]);
+    const { grade } = input;
+    await client.query(
+      `INSERT INTO grade (essay_id, target_items, complete, overall_feedback, padding_flagged, padding_explanation)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [
+        essayId,
+        JSON.stringify(grade.targetItems),
+        grade.complete,
+        grade.overallFeedback,
+        grade.padding.flagged,
+        grade.padding.explanation,
+      ],
+    );
+    for (const [position, a] of grade.annotations.entries()) {
+      await client.query(
+        `INSERT INTO annotation
+           (essay_id, position, start_offset, end_offset, category, severity, explanation, alternatives)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+        [essayId, position, a.start, a.end, a.category, a.severity, a.explanation, JSON.stringify(a.alternatives)],
+      );
+    }
     await client.query("COMMIT");
     return essayId;
   } catch (err) {
@@ -47,19 +68,39 @@ export async function saveGradedEssay(input: {
 export async function findGradedEssay(learnerId: string, essayId: string): Promise<GradedEssay | null> {
   if (!/^[0-9a-f-]{36}$/i.test(essayId)) return null;
   const { rows } = await pool.query(
-    `SELECT e.id, e.text, e.learner_level, e.prompt, e.submitted_at, g.target_items, g.complete
+    `SELECT e.id, e.text, e.learner_level, e.prompt, e.submitted_at, g.target_items, g.complete,
+            g.overall_feedback, g.padding_flagged, g.padding_explanation
        FROM essay e JOIN grade g ON g.essay_id = e.id
       WHERE e.id = $1 AND e.learner_id = $2`,
     [essayId, learnerId],
   );
   const row = rows[0];
   if (!row) return null;
+  const { rows: annotations } = await pool.query(
+    `SELECT id, start_offset, end_offset, category, severity, explanation, alternatives
+       FROM annotation WHERE essay_id = $1 ORDER BY position`,
+    [essayId],
+  );
   return {
     id: row.id,
     text: row.text,
     learnerLevel: row.learner_level,
     prompt: row.prompt,
     submittedAt: row.submitted_at,
-    grade: { targetItems: row.target_items, complete: row.complete },
+    grade: {
+      targetItems: row.target_items,
+      complete: row.complete,
+      overallFeedback: row.overall_feedback,
+      padding: { flagged: row.padding_flagged, explanation: row.padding_explanation },
+      annotations: annotations.map((a) => ({
+        id: a.id,
+        start: a.start_offset,
+        end: a.end_offset,
+        category: a.category,
+        severity: a.severity,
+        explanation: a.explanation,
+        alternatives: a.alternatives,
+      })),
+    },
   };
 }

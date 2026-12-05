@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from zuihitsu_grading.app import create_app
-from zuihitsu_grading.llm import ItemJudgement
+from zuihitsu_grading.llm import ItemJudgement, Judgement, Padding
 
 SECRET = "s3cret-shared-with-the-web-app"
 
@@ -21,7 +21,12 @@ REQUEST = {
 
 class JudgeAllCorrect:
     def judge(self, *, items, **_):
-        return {i.id: ItemJudgement(correct=True, clear_attempt=False) for i in items}
+        return Judgement(
+            items={i.id: ItemJudgement(correct=True, clear_attempt=False) for i in items},
+            annotations=[],
+            overall_feedback="Well done.",
+            padding=Padding(flagged=False),
+        )
 
 
 class JudgeThatMustNotBeCalled:
@@ -33,7 +38,8 @@ def test_grades_a_request_that_carries_the_shared_secret():
     client = TestClient(create_app(JudgeAllCorrect(), shared_secret=SECRET))
     res = client.post("/grade", json=REQUEST, headers={"authorization": f"Bearer {SECRET}"})
     assert res.status_code == 200
-    assert res.json() == {"targetItems": [{"id": "ryokou", "state": "satisfied"}], "complete": True}
+    assert res.json()["targetItems"] == [{"id": "ryokou", "state": "satisfied"}]
+    assert res.json()["complete"] is True
 
 
 @pytest.mark.parametrize(

@@ -9,6 +9,10 @@ is never called in tests.
                      undetected item is a clear attempt.
   POST /scripts      Registers a script: {"essayContains": str, "items": [...],
                      "delayMs": int (optional, to make progress UI observable)}.
+                     Optional feedback fields (see e2e/support/stub-llm.ts):
+                     "annotations": [...] (LLM format, default none),
+                     "overallFeedback": str (default a stock sentence),
+                     "padding": {"flagged": bool, "explanation": str} (default not flagged).
                      The newest matching script wins. Tests use their own Essay
                      text, so scripts from parallel tests don't collide.
   GET  /health
@@ -26,6 +30,19 @@ TOOL_NAME = "report_target_items"
 
 _scripts: list[dict] = []
 _lock = threading.Lock()
+
+
+DEFAULT_OVERALL_FEEDBACK = "Stub feedback: clear sentences overall. Next, try joining short sentences with から."
+
+
+def _feedback(script: dict | None) -> dict:
+    """The Annotations, Overall Feedback and padding flag: scripted, else none, stock text, not flagged."""
+    script = script or {}
+    return {
+        "annotations": script.get("annotations", []),
+        "overall_feedback": script.get("overallFeedback", DEFAULT_OVERALL_FEEDBACK),
+        "padding": script.get("padding", {"flagged": False}),
+    }
 
 
 def _respond(request: dict) -> dict:
@@ -49,7 +66,9 @@ def _respond(request: dict) -> dict:
         "role": "assistant",
         "model": request.get("model", "stub"),
         "stop_reason": "tool_use",
-        "content": [{"type": "tool_use", "id": "toolu_stub", "name": TOOL_NAME, "input": {"items": items}}],
+        "content": [
+            {"type": "tool_use", "id": "toolu_stub", "name": TOOL_NAME, "input": {"items": items, **_feedback(script)}}
+        ],
         "usage": {"input_tokens": 0, "output_tokens": 0},
     }
 
