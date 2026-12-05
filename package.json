@@ -1,0 +1,10 @@
+{
+  "name": "zuihitsu",
+  "private": true,
+  "scripts": {
+    "e2e": "./scripts/e2e.sh",
+    "stack:up": "docker compose up -d --wait",
+    "stack:down": "docker compose down"
+  },
+  "packageManager": "pnpm@10.33.4"
+}

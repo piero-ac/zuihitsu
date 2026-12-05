@@ -1,0 +1,24 @@
+// Single source of truth for the E2E test environment. Ports match
+// docker-compose.yml defaults and can be overridden the same way.
+const pgPort = process.env.ZUIHITSU_PG_PORT ?? "54329";
+const smtpPort = process.env.ZUIHITSU_SMTP_PORT ?? "51025";
+const mailpitPort = process.env.ZUIHITSU_MAILPIT_PORT ?? "58025";
+const webPort = process.env.ZUIHITSU_WEB_PORT ?? "3100";
+
+const baseURL = `http://localhost:${webPort}`;
+const databaseURL = `postgres://zuihitsu:zuihitsu@localhost:${pgPort}/zuihitsu_test`;
+
+export const testEnv = {
+  webPort,
+  baseURL,
+  databaseURL,
+  mailpitURL: `http://localhost:${mailpitPort}`,
+  webServerEnv: {
+    DATABASE_URL: databaseURL,
+    BETTER_AUTH_URL: baseURL,
+    BETTER_AUTH_SECRET: "e2e-test-secret-not-for-production-0123456789",
+    SMTP_HOST: "localhost",
+    SMTP_PORT: smtpPort,
+    MAIL_FROM: "Zuihitsu <no-reply@zuihitsu.test>",
+  },
+};
