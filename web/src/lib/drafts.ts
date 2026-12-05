@@ -29,13 +29,14 @@ export async function findDraft(learnerId: string): Promise<Draft | null> {
 
 /** Replaces any Draft with a fresh Prompt at `level` and no text. */
 export async function startNewDraft(learnerId: string, level: LearnerLevel): Promise<Draft> {
+  const prompt = await promptFor(learnerId, level);
   const { rows } = await pool.query<DraftRow>(
     `INSERT INTO draft (learner_id, learner_level, prompt) VALUES ($1, $2, $3)
      ON CONFLICT (learner_id) DO UPDATE
        SET id = gen_random_uuid(), learner_level = EXCLUDED.learner_level, prompt = EXCLUDED.prompt,
            text = '', updated_at = now()
      RETURNING id, learner_level, prompt, text`,
-    [learnerId, level, JSON.stringify(promptFor(level))],
+    [learnerId, level, JSON.stringify(prompt)],
   );
   return toDraft(rows[0]);
 }

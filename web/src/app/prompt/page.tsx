@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { requireLearnerWithLevel } from "@/lib/auth";
+import { now } from "@/lib/clock";
+import { gradingAllowance, limitReachedMessage } from "@/lib/daily-limit";
 import { currentDraft } from "@/lib/drafts";
 import { SignOutButton } from "../sign-out-button";
 import { EssayEditor } from "./essay-editor";
@@ -8,11 +10,17 @@ export default async function PromptPage() {
   const learner = await requireLearnerWithLevel();
   const draft = await currentDraft(learner.id, learner.learnerLevel);
   const { prompt } = draft;
+  const at = await now();
+  const allowance = await gradingAllowance(learner.id, at);
+  const limitMessage = allowance.left === 0 ? limitReachedMessage(allowance, at) : null;
   return (
     <>
       <h1>Your Prompt</h1>
       <p>
         Learner Level: {learner.learnerLevel} (<Link href="/level">Change Learner Level</Link>)
+      </p>
+      <p className="allowance">
+        Gradings left today: {allowance.left} of {allowance.limit}
       </p>
       <div className="writing">
         {/* Sticky, so the Prompt stays visible while writing. */}
@@ -39,6 +47,7 @@ export default async function PromptPage() {
           initialText={draft.text}
           minLength={prompt.minLength}
           maxLength={prompt.maxLength}
+          limitMessage={limitMessage}
         />
       </div>
       <SignOutButton />

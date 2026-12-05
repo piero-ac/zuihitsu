@@ -16,13 +16,15 @@ export type GradingOutcome =
   | { ok: false; error: "grading_failed" };
 
 const GRADING_SERVICE_URL = process.env.GRADING_SERVICE_URL ?? "http://127.0.0.1:8100";
+/** Proves to the grading service that the caller is this web app. */
+const GRADING_SHARED_SECRET = process.env.GRADING_SHARED_SECRET ?? "";
 
 export async function gradeEssay(essay: string, learnerLevel: LearnerLevel, prompt: Prompt): Promise<GradingOutcome> {
   let res: Response;
   try {
     res = await fetch(`${GRADING_SERVICE_URL}/grade`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", authorization: `Bearer ${GRADING_SHARED_SECRET}` },
       body: JSON.stringify({
         essay,
         learnerLevel,
@@ -38,7 +40,8 @@ export async function gradeEssay(essay: string, learnerLevel: LearnerLevel, prom
           })),
         },
       }),
-      signal: AbortSignal.timeout(180_000),
+      // Two LLM calls (one retry) of up to 120 s each, plus analysis.
+      signal: AbortSignal.timeout(300_000),
     });
   } catch {
     return { ok: false, error: "grading_failed" };

@@ -14,11 +14,14 @@ export function EssayEditor({
   initialText,
   minLength,
   maxLength,
+  limitMessage,
 }: {
   draftId: string;
   initialText: string;
   minLength: number;
   maxLength: number;
+  /** Set when the daily grading limit is reached: Submit is blocked and this explains until when. */
+  limitMessage: string | null;
 }) {
   const [text, setText] = useState(initialText);
   const [saveState, setSaveState] = useState<SaveState>("idle");
@@ -54,7 +57,8 @@ export function EssayEditor({
   const length = checkLength(text, minLength, maxLength);
 
   function submit() {
-    setError(null);    startTransition(async () => {
+    setError(null);
+    startTransition(async () => {
       // Redirects to the Grade on success, which ends the Draft.
       const result = await submitEssay(draftId, text);
       if (result) setError(result.error);
@@ -102,9 +106,14 @@ export function EssayEditor({
           Too long: trim your Essay to {maxLength}字 or fewer.
         </p>
       )}
-      <button type="button" onClick={submit} disabled={length !== "ok" || busy}>
+      <button type="button" onClick={submit} disabled={length !== "ok" || busy || limitMessage !== null}>
         Submit
       </button>
+      {limitMessage && (
+        <p className="warning" role="note">
+          {limitMessage}
+        </p>
+      )}
       {pending && (
         <p role="status" className="progress">
           <span className="spinner" aria-hidden="true" /> Grading your Essay…

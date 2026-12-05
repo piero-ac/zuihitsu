@@ -6,15 +6,19 @@ POST /grade
                 "targetItems": [{ "kind": "vocab", "id", "word", "reading", "otherForms": [] }] } }
   200 { "targetItems": [{ "id", "state": "satisfied" | "attempted" | "missing" }], "complete": bool }
   422 { "error": "length_out_of_range", "reason": "too_short" | "too_long" }
-  502 { "error": "llm_failed" }
-GET /health -> 200 { "ok": true }
+  502 { "error": "llm_failed" }   (the LLM failed or answered malformed twice: one automatic retry)
+  401 { "error": "unauthorized" } unless the request carries
+      `Authorization: Bearer <GRADING_SHARED_SECRET>`, so only the web app can call it.
+GET /health -> 200 { "ok": true } (open, for the platform's health check)
 
-Run: uvicorn zuihitsu_grading.app:app
+Run: GRADING_SHARED_SECRET=... uvicorn --factory zuihitsu_grading.app:app_from_env
 """
 
+import os
+import secrets
 from typing import Literal
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, Header
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
@@ -44,14 +48,31 @@ class GradeRequest(BaseModel):
     prompt: PromptIn
 
 
-def create_app(judge: Judge) -> FastAPI:
-    app = FastAPI(title="Zuihitsu grading service")
+class Unauthorized(Exception):
+    pass
+
+
+def create_app(judge: Judge, *, shared_secret: str | None) -> FastAPI:
+    if not shared_secret:
+        raise ValueError("GRADING_SHARED_SECRET must be set: only the web app may call the grading service")
+    expected = f"Bearer {shared_secret}".encode()
+
+    def require_web_app(authorization: str = Header(default="")):
+        if not secrets.compare_digest(authorization.encode(), expected):
+            raise Unauthorized()
+
+    # No /docs or /openapi.json: the service is public on the internet, its only client is the web app.
+    app = FastAPI(title="Zuihitsu grading service", docs_url=None, redoc_url=None, openapi_url=None)
+
+    @app.exception_handler(Unauthorized)
+    async def unauthorized(_request, _exc):
+        return JSONResponse({"error": "unauthorized"}, status_code=401)
 
     @app.get("/health")
     def health():
         return {"ok": True}
 
-    @app.post("/grade")
+    @app.post("/grade", dependencies=[Depends(require_web_app)])
     async def grade(req: GradeRequest):
         try:
             # Sudachi and the LLM call are blocking, so grade off the event loop.
@@ -78,8 +99,6 @@ def create_app(judge: Judge) -> FastAPI:
     return app
 
 
-def _default_app() -> FastAPI:
-    return create_app(AnthropicJudge())
-
-
-app = _default_app()
+def app_from_env() -> FastAPI:
+    """The real service, configured from env. Run with `uvicorn --factory`."""
+    return create_app(AnthropicJudge(), shared_secret=os.environ.get("GRADING_SHARED_SECRET"))

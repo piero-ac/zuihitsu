@@ -12,6 +12,8 @@ const databaseURL = `postgres://zuihitsu:zuihitsu@localhost:${pgPort}/zuihitsu_t
 // 127.0.0.1, not localhost: the Python servers listen on IPv4 only.
 const gradingURL = `http://127.0.0.1:${gradingPort}`;
 const stubLlmURL = `http://127.0.0.1:${stubLlmPort}`;
+// Only the web app may call the grading service; both sides get the same secret.
+const gradingSharedSecret = "e2e-grading-shared-secret";
 
 export const testEnv = {
   webPort,
@@ -26,9 +28,11 @@ export const testEnv = {
   gradingServerEnv: {
     ANTHROPIC_BASE_URL: stubLlmURL,
     ANTHROPIC_API_KEY: "stub",
+    GRADING_SHARED_SECRET: gradingSharedSecret,
   },
   webServerEnv: {
     GRADING_SERVICE_URL: gradingURL,
+    GRADING_SHARED_SECRET: gradingSharedSecret,
     DATABASE_URL: databaseURL,
     BETTER_AUTH_URL: baseURL,
     BETTER_AUTH_SECRET: "e2e-test-secret-not-for-production-0123456789",
@@ -38,5 +42,7 @@ export const testEnv = {
     // Fake credentials: they make the Google button appear. Tests stub Google itself.
     GOOGLE_CLIENT_ID: "e2e-google-client-id.apps.googleusercontent.com",
     GOOGLE_CLIENT_SECRET: "e2e-google-client-secret",
+    // Lets tests set "now" per browser with a cookie (support/clock.ts).
+    ZUIHITSU_TEST_CLOCK: "1",
   },
 };

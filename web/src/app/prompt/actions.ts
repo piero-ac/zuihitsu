@@ -3,6 +3,8 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireLearnerWithLevel } from "@/lib/auth";
+import { now } from "@/lib/clock";
+import { gradingAllowance, limitReachedMessage } from "@/lib/daily-limit";
 import { deleteDraft, findDraft, saveDraftText, startNewDraft } from "@/lib/drafts";
 import { saveGradedEssay } from "@/lib/essays";
 import { gradeEssay } from "@/lib/grading";
@@ -22,6 +24,12 @@ export async function submitEssay(draftId: unknown, text: unknown): Promise<Subm
   }
   const { prompt, learnerLevel } = draft;
 
+  const submittedAt = await now();
+  const allowance = await gradingAllowance(learner.id, submittedAt);
+  if (allowance.left === 0) {
+    return { error: limitReachedMessage(allowance, submittedAt) };
+  }
+
   const outcome = await gradeEssay(text, learnerLevel, prompt);
   if (!outcome.ok) {
     if (outcome.error === "length_out_of_range") {
@@ -32,7 +40,8 @@ export async function submitEssay(draftId: unknown, text: unknown): Promise<Subm
             : `Your Essay must be ${prompt.maxLength}字 or fewer.`,
       };
     }
-    return { error: "Grading failed. Your Essay is still here, so please try again." };
+    // Nothing is saved and the attempt doesn't count toward the daily limit.
+    return { error: "Grading failed, try again. Your Essay is still here." };
   }
 
   const essayId = await saveGradedEssay({
@@ -41,6 +50,7 @@ export async function submitEssay(draftId: unknown, text: unknown): Promise<Subm
     prompt,
     text,
     grade: outcome.grade,
+    gradedAt: submittedAt,
   });
   await deleteDraft(learner.id, draft.id);
   redirect(`/essays/${essayId}`);

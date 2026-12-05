@@ -13,9 +13,10 @@ class JudgeThatMustNotBeCalled:
 
 @pytest.mark.parametrize("essay,reason", [("りょこうしました", "too_short"), ("りょこう" * 30, "too_long")])
 def test_rejects_an_essay_outside_the_length_range(essay, reason):
-    client = TestClient(create_app(JudgeThatMustNotBeCalled()))
+    client = TestClient(create_app(JudgeThatMustNotBeCalled(), shared_secret="secret"))
     res = client.post(
         "/grade",
+        headers={"authorization": "Bearer secret"},
         json={
             "essay": essay,
             "learnerLevel": "N5",
