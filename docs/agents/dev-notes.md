@@ -71,12 +71,16 @@ Postgres data is in tmpfs: `docker compose down` wipes both `zuihitsu_dev` and `
 
 ## Grading service
 
-- Contract (web -> grading): `POST /grade` with `{ essay, learnerLevel, prompt: { minLength, maxLength, targetItems: [{ kind: "vocab", id, word, reading, otherForms }] } }`. It returns `{ targetItems: [{ id, state }], complete }`, or `422 { error: "length_out_of_range", reason }`, or `502 { error: "llm_failed" }`. The docstring in `grading/zuihitsu_grading/app.py` is the source of truth. The web client is `web/src/lib/grading.ts` (`GRADING_SERVICE_URL`).
+- Contract (web -> grading): `POST /grade` with `{ essay, learnerLevel, prompt: { minLength, maxLength, targetItems: [{ kind: "vocab", id, word, reading, otherForms }] } }`. It returns `{ targetItems: [{ id, state }], complete }`, or `422 { error: "length_out_of_range", reason }`, or `502 { error: "llm_failed" }`. Every `/grade` call needs `Authorization: Bearer $GRADING_SHARED_SECRET` (else `401`), so only the web app can call it. The service won't start without the secret. `/health` stays open. The docstring in `grading/zuihitsu_grading/app.py` is the source of truth. The web client is `web/src/lib/grading.ts` (`GRADING_SERVICE_URL`, `GRADING_SHARED_SECRET`).
 - Pipeline (`grading.py`): length check, then `detect_vocab` (Sudachi), then `Judge.judge` (LLM), then `resolve_state` per item. `Judge` (`llm.py`) is the swappable LLM seam. `AnthropicJudge` uses the Messages API with a forced `report_target_items` tool call. Env: `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL`, `GRADING_LLM_MODEL` (default `claude-sonnet-5-5`; check the real model id before production). The last user content block is pure JSON (Essay, level, items with `detected`), which the stub parses.
 - Not done yet: retrying a malformed LLM response once, Annotations, Overall Feedback, and the padding flag. These come in later slices.
 - Vocab detection: a Vocab Item matches when its word, reading or `otherForms` equals a token's `dictionary_form` or `normalized_form` (split mode C plus its A sub-units). Readings of 3+ kana also match as a substring of the Essay's kana, because Sudachi mis-segments all-hiragana text (かいしゃ -> はか|いしゃ). Shorter readings (かう) need a token match, so that つかう doesn't count. Not detected: an item inside a compound Sudachi keeps whole (休み in 夏休み).
 - Sudachi tokenizers are per-thread (not thread-safe). `sudachipy` and `sudachidict-core` are pinned in `grading/requirements.txt`. Re-run the detection tests when you bump them.
-- Run by hand: `./scripts/grading-venv.sh && cd grading && ANTHROPIC_API_KEY=... .venv/bin/uvicorn zuihitsu_grading.app:app --port 8100` (the port that `web/.env.example` expects). Without a key, point it at the stub instead: `.venv/bin/python stub_llm.py --port 58101`, then `ANTHROPIC_BASE_URL=http://127.0.0.1:58101`.
+- Run by hand: `./scripts/grading-venv.sh && cd grading && GRADING_SHARED_SECRET=dev-grading-secret ANTHROPIC_API_KEY=... .venv/bin/uvicorn --factory zuihitsu_grading.app:app_from_env --port 8100` (the port and secret that `web/.env.example` expect). Without a key, point it at the stub instead: `.venv/bin/python stub_llm.py --port 58101`, then `ANTHROPIC_BASE_URL=http://127.0.0.1:58101`.
+
+## Deploying
+
+See `docs/deploy.md` (Vercel + Fly.io + Neon). The grading service's image is `grading/Dockerfile`, and Vercel's build runs `db:migrate`.
 
 ## Database and auth
 

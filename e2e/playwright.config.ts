@@ -28,7 +28,7 @@ export default defineConfig({
     },
     // Grading service: real Sudachi, pointed at the stub LLM.
     {
-      command: `${python} -m uvicorn zuihitsu_grading.app:app --host 127.0.0.1 --port ${testEnv.gradingPort}`,
+      command: `${python} -m uvicorn --factory zuihitsu_grading.app:app_from_env --host 127.0.0.1 --port ${testEnv.gradingPort}`,
       cwd: resolve(root, "grading"),
       url: `${testEnv.gradingURL}/health`,
       reuseExistingServer: !process.env.CI,
