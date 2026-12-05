@@ -1,0 +1,95 @@
+"""Stub LLM for E2E tests: speaks just enough of the Anthropic Messages API.
+
+The grading service points ANTHROPIC_BASE_URL here under E2E, so the real model
+is never called in tests.
+
+  POST /v1/messages  Answers with a `report_target_items` tool_use block. If a
+                     script matches the Essay, its `items` are returned as-is.
+                     Otherwise every detected item is judged correct and no
+                     undetected item is a clear attempt.
+  POST /scripts      Registers a script: {"essayContains": str, "items": [...],
+                     "delayMs": int (optional, to make progress UI observable)}.
+                     The newest matching script wins. Tests use their own Essay
+                     text, so scripts from parallel tests don't collide.
+  GET  /health
+
+Run: python stub_llm.py --port 58101   (stdlib only)
+"""
+
+import argparse
+import json
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+TOOL_NAME = "report_target_items"
+
+_scripts: list[dict] = []
+_lock = threading.Lock()
+
+
+def _respond(request: dict) -> dict:
+    # The grading service sends the Essay and Target Items as the last text block, in JSON.
+    blocks = request["messages"][-1]["content"]
+    payload = json.loads([b for b in blocks if b.get("type") == "text"][-1]["text"])
+    essay = payload["essay"]
+    with _lock:
+        script = next((s for s in reversed(_scripts) if s["essayContains"] in essay), None)
+    if script is not None:
+        time.sleep(script.get("delayMs", 0) / 1000)
+        items = script["items"]
+    else:
+        items = [
+            {"id": i["id"], "correct": True} if i["detected"] else {"id": i["id"], "clear_attempt": False}
+            for i in payload["targetItems"]
+        ]
+    return {
+        "id": "msg_stub",
+        "type": "message",
+        "role": "assistant",
+        "model": request.get("model", "stub"),
+        "stop_reason": "tool_use",
+        "content": [{"type": "tool_use", "id": "toolu_stub", "name": TOOL_NAME, "input": {"items": items}}],
+        "usage": {"input_tokens": 0, "output_tokens": 0},
+    }
+
+
+class Handler(BaseHTTPRequestHandler):
+    def _send(self, status: int, body: dict):
+        data = json.dumps(body, ensure_ascii=False).encode()
+        self.send_response(status)
+        self.send_header("content-type", "application/json")
+        self.send_header("content-length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _body(self) -> dict:
+        return json.loads(self.rfile.read(int(self.headers.get("content-length", 0))) or b"{}")
+
+    def do_GET(self):
+        if self.path == "/health":
+            self._send(200, {"ok": True})
+        else:
+            self._send(404, {"error": "not found"})
+
+    def do_POST(self):
+        if self.path == "/v1/messages":
+            self._send(200, _respond(self._body()))
+        elif self.path == "/scripts":
+            script = self._body()
+            with _lock:
+                _scripts.append(script)
+            self._send(201, {"ok": True})
+        else:
+            self._send(404, {"error": "not found"})
+
+    def log_message(self, *args):
+        pass
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--port", type=int, default=58101)
+    port = parser.parse_args().port
+    print(f"stub LLM on http://localhost:{port}", flush=True)
+    ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

@@ -5,9 +5,10 @@ How to run the stack and tests. Keep this current when you change the harness.
 ## Layout
 
 - `web/`: Next.js app (TypeScript, App Router). Auth, Learner Level, and later Prompts, Drafts, history, Reports, admin.
-- `grading/`: the Python grading service (ADR 0003). Not created yet; the first grading slice (#3) adds it.
+- `grading/`: the Python grading service (ADR 0003): FastAPI + SudachiPy (core dict), pip/venv in `grading/.venv` (no uv). Also holds `stub_llm.py`, the stub LLM used under E2E.
+- `shared/`: data both sides use. `length-cases.json` is the shared Essay length table, run by both unit suites.
 - `e2e/`: Playwright suite. It drives the whole stack, so it lives outside `web/`.
-- `docker-compose.yml`: test infrastructure (Postgres, Mailpit). Add the grading service and stub LLM here when they exist.
+- `docker-compose.yml`: test infrastructure (Postgres, Mailpit). The grading service and stub LLM are *not* in Docker: Playwright starts them from `grading/.venv` (the Sudachi dictionary is a ~77 MB download, too slow to rebuild into an image here).
 - pnpm workspace at the root (`web`, `e2e`). Use pnpm, not npm.
 
 ## Run the E2E suite (one command)
@@ -17,12 +18,22 @@ pnpm e2e            # or ./scripts/e2e.sh; extra args go to `playwright test`
 pnpm e2e tests/sign-in.spec.ts --headed
 ```
 
-From a clean checkout this installs dependencies and the Playwright Chromium, runs `docker compose up -d --wait`, then runs Playwright. Playwright:
+From a clean checkout this installs dependencies and the Playwright Chromium, creates or refreshes `grading/.venv` (`scripts/grading-venv.sh`, which reinstalls only when `grading/requirements*.txt` change), runs `docker compose up -d --wait`, then runs Playwright. Playwright:
 
-1. starts the **web server** first: `db:migrate`, then `next dev` on port 3100 with the env from `e2e/support/env.ts`. It reuses an already-running server locally but never in CI. If you change server env or config, stop any stale server on 3100. (Playwright launches webServer *before* globalSetup. The migrate step is there because the readiness probe already needs the auth tables.)
-2. runs **global setup** (`e2e/support/global-setup.ts`): drops and recreates the `public` schema of `zuihitsu_test`, re-runs `db:migrate`, then `seed()`. Put seed data for later slices there. The grading service and stub LLM, once added, also belong in `webServer` (it accepts an array).
+1. starts the **web servers** (an array in `e2e/playwright.config.ts`): the **stub LLM** on 58101, the **grading service** on 58100 (pointed at the stub via `ANTHROPIC_BASE_URL`), then the **web app**: `db:migrate`, then `next dev` on port 3100 with the env from `e2e/support/env.ts`. It reuses an already-running server locally but never in CI. If you change server env or config, or grading code (uvicorn runs without `--reload`), stop any stale server on 3100/58100/58101. (Playwright launches webServer *before* globalSetup. The migrate step is there because the readiness probe already needs the auth tables.)
+2. runs **global setup** (`e2e/support/global-setup.ts`): drops and recreates the `public` schema of `zuihitsu_test`, re-runs `db:migrate`, then `seed()`. Put seed data for later slices there.
 
 Requires Docker running. The registry can be slow from this machine, so the first `pnpm install` may take minutes.
+
+## Run the unit tests
+
+```sh
+pnpm test:unit                       # or ./scripts/unit.sh: both suites below
+pnpm --filter web test               # Vitest, web/src/**/*.test.ts
+(cd grading && .venv/bin/pytest -q)  # pytest, grading/tests (real Sudachi)
+```
+
+Unit tests cover only the spec's listed areas: length counting, detection (Vocab Items now, Detection Rules later), Target Item state resolution, and later Prompt proposal. Everything else is E2E. The length counter exists twice (`web/src/lib/essay-length.ts`, `grading/zuihitsu_grading/length.py`), and both suites run `shared/length-cases.json`, so add new cases there and change both implementations together.
 
 ## Test conventions
 
@@ -31,6 +42,7 @@ Requires Docker running. The registry can be slow from this machine, so the firs
 - Helpers in `e2e/support/learner.ts` are `signInAsNewLearner`, `signInWithLevel(page, "N4")` and `signInByMagicLink(page, email)`.
 - Magic links are read from Mailpit's API (`e2e/support/inbox.ts`, `magicLinkSentTo(email, since)`). Pass the time you *requested* the link so a second sign-in never picks up an older email.
 - Mailpit UI at http://localhost:58025 to view sent mail by hand.
+- The LLM is always the **stub** under E2E (`grading/stub_llm.py`, speaking the Anthropic Messages API). With no script it judges every detected Target Item correct and sees no clear attempts. To script a verdict, call `scriptLlm(essayContains, items, { delayMs })` from `e2e/support/stub-llm.ts` before submitting. Match on text unique to your test, since scripts are global and tests run in parallel. `delayMs` keeps the progress indicator on screen long enough to assert on. Later slices (Annotations, malformed responses for the failure path) extend the stub's script format.
 
 ## Ports (all overridable, so parallel worktrees don't clash)
 
@@ -40,6 +52,8 @@ Requires Docker running. The registry can be slow from this machine, so the firs
 | Mailpit SMTP | 51025 | `ZUIHITSU_SMTP_PORT` |
 | Mailpit UI/API | 58025 | `ZUIHITSU_MAILPIT_PORT` |
 | Web under E2E | 3100 | `ZUIHITSU_WEB_PORT` |
+| Grading service under E2E | 58100 | `ZUIHITSU_GRADING_PORT` |
+| Stub LLM under E2E | 58101 | `ZUIHITSU_STUB_LLM_PORT` |
 
 Set the same vars for both `docker compose` and `pnpm e2e`. Compose's project name is the directory name, so each worktree gets its own containers, but host ports still have to differ.
 
@@ -54,12 +68,21 @@ pnpm --filter web dev        # http://localhost:3000; magic links show up in Mai
 
 Postgres data is in tmpfs: `docker compose down` wipes both `zuihitsu_dev` and `zuihitsu_test`.
 
+## Grading service
+
+- Contract (web -> grading): `POST /grade` with `{ essay, learnerLevel, prompt: { minLength, maxLength, targetItems: [{ kind: "vocab", id, word, reading, otherForms }] } }`. It returns `{ targetItems: [{ id, state }], complete }`, or `422 { error: "length_out_of_range", reason }`, or `502 { error: "llm_failed" }`. The docstring in `grading/zuihitsu_grading/app.py` is the source of truth. The web client is `web/src/lib/grading.ts` (`GRADING_SERVICE_URL`).
+- Pipeline (`grading.py`): length check, then `detect_vocab` (Sudachi), then `Judge.judge` (LLM), then `resolve_state` per item. `Judge` (`llm.py`) is the swappable LLM seam. `AnthropicJudge` uses the Messages API with a forced `report_target_items` tool call. Env: `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL`, `GRADING_LLM_MODEL` (default `claude-sonnet-5-5`; check the real model id before production). The last user content block is pure JSON (Essay, level, items with `detected`), which the stub parses.
+- Not done yet: retrying a malformed LLM response once, Annotations, Overall Feedback, and the padding flag. These come in later slices.
+- Vocab detection: a Vocab Item matches when its word, reading or `otherForms` equals a token's `dictionary_form` or `normalized_form` (split mode C plus its A sub-units). Readings of 3+ kana also match as a substring of the Essay's kana, because Sudachi mis-segments all-hiragana text (かいしゃ -> はか|いしゃ). Shorter readings (かう) need a token match, so that つかう doesn't count. Not detected: an item inside a compound Sudachi keeps whole (休み in 夏休み).
+- Sudachi tokenizers are per-thread (not thread-safe). `sudachipy` and `sudachidict-core` are pinned in `grading/requirements.txt`. Re-run the detection tests when you bump them.
+- Run by hand: `./scripts/grading-venv.sh && cd grading && ANTHROPIC_API_KEY=... .venv/bin/uvicorn zuihitsu_grading.app:app --port 8100` (the port that `web/.env.example` expects). Without a key, point it at the stub instead: `.venv/bin/python stub_llm.py --port 58101`, then `ANTHROPIC_BASE_URL=http://127.0.0.1:58101`.
+
 ## Database and auth
 
 - Auth is Better Auth (`web/src/lib/auth.ts`) with the magic-link plugin. Google sign-in (#15) should be added as a `socialProviders.google` entry there.
 - `learnerLevel` is a Better Auth `user` additional field with `input: false`: clients can't set it through `/api/auth/*`. Change it only through `setLearnerLevel()`, which is called from the validated server action on `/level`.
 - Page guards are `requireLearner()` (signed in) and `requireLearnerWithLevel()` (signed in and has a level, else redirect to `/level`).
-- Migrations come from `pnpm --filter web db:migrate` (`web/scripts/migrate.ts`). It runs Better Auth's schema migration first, then applies `web/migrations/*.sql` once each in filename order (tracked in `app_migration`). Add app tables as new numbered SQL files, e.g. `0001_essays.sql`. Better Auth tables use camelCase quoted columns (`"user".id`, `"userId"`).
+- Migrations come from `pnpm --filter web db:migrate` (`web/scripts/migrate.ts`). It runs Better Auth's schema migration first, then applies `web/migrations/*.sql` once each in filename order (tracked in `app_migration`). Add app tables as new numbered SQL files (`0001_essays.sql` holds `essay` and `grade`; next is `0002_...`). Better Auth tables use camelCase quoted columns (`"user".id`, `"userId"`).
 
 ## Next.js 16 gotchas
 
