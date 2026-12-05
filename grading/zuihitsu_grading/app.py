@@ -6,7 +6,7 @@ POST /grade
                 "targetItems": [{ "kind": "vocab", "id", "word", "reading", "otherForms": [] }] } }
   200 { "targetItems": [{ "id", "state": "satisfied" | "attempted" | "missing" }], "complete": bool }
   422 { "error": "length_out_of_range", "reason": "too_short" | "too_long" }
-  502 { "error": "llm_failed" }
+  502 { "error": "llm_failed" }   (the LLM failed or answered malformed twice: one automatic retry)
 GET /health -> 200 { "ok": true }
 
 Run: uvicorn zuihitsu_grading.app:app
