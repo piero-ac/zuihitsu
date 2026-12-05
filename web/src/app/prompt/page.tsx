@@ -19,6 +19,9 @@ export default async function PromptPage() {
       <p>
         Learner Level: {learner.learnerLevel} (<Link href="/level">Change Learner Level</Link>)
       </p>
+      <nav aria-label="Learner">
+        <Link href="/essays">Your Essays</Link> · <Link href="/account">Account</Link>
+      </nav>
       <p className="allowance">
         Gradings left today: {allowance.left} of {allowance.limit}
       </p>

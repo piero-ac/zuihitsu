@@ -136,11 +136,11 @@ export function EssayEditor({
         >
           <h2 id="discard-title">Discard your Draft?</h2>
           <p id="discard-description">Starting a new Prompt deletes what you have written for this one.</p>
-          <div className="confirm-actions">
+          <div className="confirm-buttons">
             <button type="button" onClick={() => setConfirmingDiscard(false)} autoFocus>
               Keep Draft
             </button>
-            <button type="button" onClick={newPrompt}>
+            <button type="button" className="danger" onClick={newPrompt}>
               Discard Draft
             </button>
           </div>

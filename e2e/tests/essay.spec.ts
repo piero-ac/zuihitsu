@@ -81,7 +81,7 @@ test("a submitted Essay shows Satisfied, Attempted and Missing Target Items, and
 
   await essayBox(page).fill(KYOTO_ESSAY);
   await submitButton(page).click();
-  // Filtered: next dev's "Compiling..." indicator is also a status.
+  // By text: on a cold start, next dev's compile indicator is a second "status".
   await expect(page.getByRole("status").filter({ hasText: "Grading your Essay…" })).toBeVisible();
 
   await expect(page.getByRole("heading", { name: "Your Grade" })).toBeVisible();

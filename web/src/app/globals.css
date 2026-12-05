@@ -141,6 +141,27 @@ h2 {
   color: #c0392b;
 }
 
+.history {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.confirm {
+  border: 1px solid #c0392b;
+  padding: 0.5rem 1rem;
+}
+
+.confirm-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.danger {
+  color: #c0392b;
+}
+
 .essay-text {
   white-space: pre-wrap;
 }
@@ -150,16 +171,4 @@ footer {
   margin: 0 auto;
   padding: 0 1rem 2rem;
   font-size: 0.9rem;
-}
-
-/* Confirmation before discarding a Draft. */
-.confirm {
-  border: 1px solid var(--muted);
-  border-radius: 0.5rem;
-  padding: 0 1rem 1rem;
-}
-
-.confirm-actions {
-  display: flex;
-  gap: 0.5rem;
 }
