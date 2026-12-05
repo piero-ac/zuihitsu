@@ -8,13 +8,10 @@ import { EssayEditor } from "./essay-editor";
 
 export default async function PromptPage() {
   const learner = await requireLearnerWithLevel();
-  const prompt = promptFor(learner.learnerLevel);
+  const prompt = await promptFor(learner.id, learner.learnerLevel);
   const at = await now();
   const allowance = await gradingAllowance(learner.id, at);
-  const limitMessage =
-    allowance.left === 0
-      ? limitReachedMessage(allowance, at)
-      : null;
+  const limitMessage = allowance.left === 0 ? limitReachedMessage(allowance, at) : null;
   return (
     <>
       <h1>Your Prompt</h1>

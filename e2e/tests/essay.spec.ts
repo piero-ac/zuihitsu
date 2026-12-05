@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { signInWithLevel } from "../support/learner";
 import { scriptLlm } from "../support/stub-llm";
 
-// The hard-coded N5 Prompt: 旅行, 食べる, 写真, 友達; 100字 to 300字.
+// The N5 Prompt from the seeded snapshot (e2e/fixtures/openjlpt): 旅行, 食べる, 写真, 友達; 100字 to 300字.
 
 // 120字. 旅行 written in kana (りょこう), 食べる conjugated, no 写真.
 const KYOTO_ESSAY =
@@ -72,10 +72,10 @@ test("the counter counts only kana and kanji and gates Submit", async ({ page })
 test("a submitted Essay shows Satisfied, Attempted and Missing Target Items, and is saved", async ({ page }) => {
   // The LLM judges 食べる used wrongly; the rest of what was detected is correct.
   await scriptLlm(KYOTO_ESSAY, [
-    { id: "ryokou", correct: true },
-    { id: "taberu", correct: false },
-    { id: "tomodachi", correct: true },
-    { id: "shashin", clear_attempt: false },
+    { id: "2ba96bef9a", correct: true },
+    { id: "86f67e2dc3", correct: false },
+    { id: "72c525f37a", correct: true },
+    { id: "5101640e7e", clear_attempt: false },
   ], { delayMs: 1500 }); // long enough to see the progress indicator
   await signInWithLevel(page, "N5");
 

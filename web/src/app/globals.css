@@ -144,3 +144,10 @@ h2 {
 .essay-text {
   white-space: pre-wrap;
 }
+
+footer {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0 1rem 2rem;
+  font-size: 0.9rem;
+}

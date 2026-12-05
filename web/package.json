@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "db:migrate": "tsx scripts/migrate.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "openjlpt:fetch": "tsx scripts/fetch-openjlpt.ts",
+    "db:import-openjlpt": "tsx scripts/import-openjlpt.ts"
   },
   "dependencies": {
     "better-auth": "^1.7.29",
