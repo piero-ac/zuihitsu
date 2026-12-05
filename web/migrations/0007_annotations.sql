@@ -9,7 +9,7 @@ ALTER TABLE grade
 -- One row per Annotation, so each has a stable id (Reports will point at it).
 CREATE TABLE annotation (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  essay_id uuid NOT NULL REFERENCES grade(essay_id) ON DELETE CASCADE,
+  essay_id uuid NOT NULL REFERENCES essay(id) ON DELETE CASCADE,
   -- Order within the Grade (by position in the Essay).
   position integer NOT NULL,
   -- Code-point offsets into essay.text, end exclusive.

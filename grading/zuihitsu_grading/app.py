@@ -14,7 +14,7 @@ POST /grade
         "overallFeedback": str,
         "padding": { "flagged": bool, "explanation": str | null } }   # flagged => not complete
   422 { "error": "length_out_of_range", "reason": "too_short" | "too_long" }
-  502 { "error": "llm_failed" }
+  502 { "error": "llm_failed" }   (the LLM failed or answered malformed twice: one automatic retry)
   401 { "error": "unauthorized" } unless the request carries
       `Authorization: Bearer <GRADING_SHARED_SECRET>`, so only the web app can call it.
 GET /health -> 200 { "ok": true } (open, for the platform's health check)

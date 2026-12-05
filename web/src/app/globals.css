@@ -141,6 +141,27 @@ h2 {
   color: #c0392b;
 }
 
+.history {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.confirm {
+  border: 1px solid #c0392b;
+  padding: 0.5rem 1rem;
+}
+
+.confirm-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.danger {
+  color: #c0392b;
+}
+
 .essay-text {
   white-space: pre-wrap;
 }

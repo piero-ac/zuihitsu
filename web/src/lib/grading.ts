@@ -65,7 +65,8 @@ export async function gradeEssay(essay: string, learnerLevel: LearnerLevel, prom
           })),
         },
       }),
-      signal: AbortSignal.timeout(180_000),
+      // Two LLM calls (one retry) of up to 120 s each, plus analysis.
+      signal: AbortSignal.timeout(300_000),
     });
   } catch {
     return { ok: false, error: "grading_failed" };

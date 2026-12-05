@@ -39,7 +39,7 @@ function annotation(page: Page, text: string) {
 }
 
 function highlight(page: Page, text: string) {
-  return page.getByRole("region", { name: "Your Essay" }).getByRole("mark").filter({ hasText: text });
+  return page.getByRole("region", { name: "Your Essay" }).locator("mark").filter({ hasText: text });
 }
 
 function targetItem(page: Page, word: string) {

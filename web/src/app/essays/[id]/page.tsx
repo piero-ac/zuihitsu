@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { requireLearner } from "@/lib/auth";
 import { findGradedEssay, type StoredAnnotation } from "@/lib/essays";
 import type { AnnotationCategory, TargetItemState } from "@/lib/grading";
+import { ConfirmButton } from "../../confirm-button";
+import { deleteEssayAction } from "./actions";
 
 const STATE_LABEL: Record<TargetItemState, string> = {
   satisfied: "Satisfied",
@@ -100,8 +102,14 @@ export default async function EssayPage({ params }: PageProps<"/essays/[id]">) {
           <p className="overall-feedback">{grade.overallFeedback}</p>
         </section>
       )}
+      <ConfirmButton
+        label="Delete this Essay"
+        question="Delete this Essay and its Grade permanently?"
+        confirmLabel="Yes, delete it"
+        action={deleteEssayAction.bind(null, essay.id)}
+      />
       <p>
-        <Link href="/prompt">Back to your Prompt</Link>
+        <Link href="/essays">Your Essays</Link> · <Link href="/prompt">Back to your Prompt</Link>
       </p>
     </>
   );

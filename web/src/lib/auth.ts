@@ -4,6 +4,7 @@ import { magicLink } from "better-auth/plugins/magic-link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { authSchemaOptions } from "./auth-options";
+import { pool } from "./db";
 import { sendEmail } from "./email";
 import { isSupportedLearnerLevel, type LearnerLevel } from "./learner-level";
 
@@ -58,6 +59,18 @@ export async function requireLearnerWithLevel(): Promise<Learner & { learnerLeve
   const learner = await requireLearner();
   if (!learner.learnerLevel) redirect("/level");
   return { ...learner, learnerLevel: learner.learnerLevel };
+}
+
+/**
+ * Permanently deletes the signed-in Learner and everything of theirs, then signs
+ * them out. Every table holding a Learner's data references `"user"(id)` (directly,
+ * or through `essay`) with `ON DELETE CASCADE`, so one delete removes it all:
+ * sessions, sign-in accounts, Essays, Grades, Drafts, Target Item History.
+ */
+export async function deleteLearnerAccount(learnerId: string): Promise<void> {
+  await pool.query('DELETE FROM "user" WHERE id = $1', [learnerId]);
+  // The session row went with the user; this clears the session cookies.
+  await auth.api.signOut({ headers: await headers() }).catch(() => undefined);
 }
 
 export async function setLearnerLevel(learnerId: string, level: LearnerLevel) {
