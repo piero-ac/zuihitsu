@@ -79,10 +79,27 @@ Postgres data is in tmpfs: `docker compose down` wipes both `zuihitsu_dev` and `
 
 ## Database and auth
 
-- Auth is Better Auth (`web/src/lib/auth.ts`) with the magic-link plugin. Google sign-in (#15) should be added as a `socialProviders.google` entry there.
+- Auth is Better Auth (`web/src/lib/auth.ts`) with the magic-link plugin and Google as `socialProviders.google`.
+- Google sign-in is configured by `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. If either is unset, the provider isn't registered and `/sign-in` hides the "Sign in with Google" button (`googleSignInEnabled`), so the app runs without Google. E2E sets fake values so the button shows. Its test stubs `accounts.google.com` and checks only the redirect to Google's consent screen. The return from Google is checked by hand (below).
+- Google sign-in returns to `/prompt`. That page's `requireLearnerWithLevel()` sends a new Learner to `/level`, the same path as the magic link. Better Auth links a Google sign-in to an existing Learner with the same (Google-verified) email.
 - `learnerLevel` is a Better Auth `user` additional field with `input: false`: clients can't set it through `/api/auth/*`. Change it only through `setLearnerLevel()`, which is called from the validated server action on `/level`.
 - Page guards are `requireLearner()` (signed in) and `requireLearnerWithLevel()` (signed in and has a level, else redirect to `/level`).
 - Migrations come from `pnpm --filter web db:migrate` (`web/scripts/migrate.ts`). It runs Better Auth's schema migration first, then applies `web/migrations/*.sql` once each in filename order (tracked in `app_migration`). Add app tables as new numbered SQL files (`0001_essays.sql` holds `essay` and `grade`; next is `0002_...`). Better Auth tables use camelCase quoted columns (`"user".id`, `"userId"`).
+
+## Check Google sign-in by hand
+
+E2E never calls Google, so run this after changing auth:
+
+1. In Google Cloud Console, open (or create) a project. Go to **APIs & Services → OAuth consent screen**, choose External, and fill in the app name and support email. While the app is in Testing, add your Google account under **Test users**.
+2. **APIs & Services → Credentials → Create credentials → OAuth client ID**, type **Web application**.
+   - Authorized JavaScript origins: `http://localhost:3000`
+   - Authorized redirect URIs: `http://localhost:3000/api/auth/callback/google` (in production, `<BETTER_AUTH_URL>/api/auth/callback/google`)
+3. Put the client ID and secret in `web/.env.local` as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Restart `pnpm --filter web dev`; `BETTER_AUTH_URL` must be `http://localhost:3000`.
+4. Check:
+   - At `/sign-in`, "Sign in with Google" takes you to Google. After consent, a new account lands on "Choose your Learner Level". Pick one, then you see "Your Prompt".
+   - Sign out and sign in with Google again. You go straight to "Your Prompt" with the same Learner Level.
+   - Optional: sign in by magic link with the same Gmail address. You reach the same Learner, with the same level.
+   - Remove the two env vars and restart. The Google button is gone and magic links still work.
 
 ## Next.js 16 gotchas
 

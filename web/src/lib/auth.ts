@@ -7,8 +7,18 @@ import { authSchemaOptions } from "./auth-options";
 import { sendEmail } from "./email";
 import { isSupportedLearnerLevel, type LearnerLevel } from "./learner-level";
 
+const googleClientId = process.env.GOOGLE_CLIENT_ID;
+const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
+
+/** Google sign-in is offered only when its OAuth client is configured. */
+export const googleSignInEnabled = Boolean(googleClientId && googleClientSecret);
+
 export const auth = betterAuth({
   ...authSchemaOptions,
+  socialProviders:
+    googleClientId && googleClientSecret
+      ? { google: { clientId: googleClientId, clientSecret: googleClientSecret } }
+      : {},
   plugins: [
     magicLink({
       sendMagicLink: async ({ email, url }) => {
