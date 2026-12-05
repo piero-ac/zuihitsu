@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/evanclan/OpenJLPT",
+  "commit": "bf4e1eecd5d11406aaecdee910464507aef7fcdc",
+  "fetchedAt": "2026-12-05T21:50:28.942Z",
+  "licence": "CC BY-SA 4.0",
+  "files": {
+    "vocab/n5.json": "cbb221c9a3a92108fcd02fb088d9afacc70bc8c96570d5730425de0a49dad5f3",
+    "vocab/n4.json": "b38512a6dc1e06a3615f377b3e58184c4a85b6f769c2e3f58f2a4ef0e1810927",
+    "vocab/n3.json": "17ca6bcbba9d212c3c9d38c38cecc2adef0fd8718cb7157bb48dd9d3a1724948",
+    "vocab/n2.json": "4c7053d1b61f71ca4004252cafdf89439c65531900e7bab6c53078802acf3c5b",
+    "vocab/n1.json": "09325eb676ec26044e9019afb5ddd460a394a0d8cb51b0b34d30d03124c131ff",
+    "kanji/n5.json": "c81458831e5e2e807ce0bb81a5af971d493ac8a9243701005eb57fe353990fce",
+    "kanji/n4.json": "a034d51bea0ee6c9ee1cc48b1cc83d9602641b9f5d38d99a55f5136f447a58d8",
+    "kanji/n3.json": "c81669777f0ea37f848105babf8177ab36e968900307e5118b57e4156ed05fef",
+    "kanji/n2.json": "2e3bd6f9a26d8794aad2dd770b094836bc6c478950202d631e5fb9233e26cc85",
+    "kanji/n1.json": "1814dd4fd4b363854fb861f091c2ca408bac01c96dddb6e9b3a5e2566069a79e",
+    "meta.json": "9d4cc0f17ed9ad6c3a1a10fdae19472f898f7b2a690c9962049657e49e2b64d2",
+    "NOTICE.md": "a2e6f45517bb1a1c047628991832244916888a4ced3aa26adeafb89705588557",
+    "LICENSE": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  }
+}

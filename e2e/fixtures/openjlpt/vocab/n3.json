@@ -1,0 +1,69 @@
+[
+  {
+    "id": "d2ac37bee3",
+    "word": "挨拶",
+    "reading": "あいさつ",
+    "romaji": "aisatsu",
+    "meanings": [
+      "greeting",
+      "salutation"
+    ],
+    "level": "N3",
+    "pos": [
+      "n",
+      "vs",
+      "vi"
+    ],
+    "jmdict_id": 1151120
+  },
+  {
+    "id": "cab1bc201f",
+    "word": "相手",
+    "reading": "あいて",
+    "romaji": "aite",
+    "meanings": [
+      "companion",
+      "partner",
+      "company"
+    ],
+    "level": "N3",
+    "pos": [
+      "n"
+    ],
+    "jmdict_id": 1401000
+  },
+  {
+    "id": "b36b0a71b9",
+    "word": "明かり",
+    "reading": "あかり",
+    "romaji": "akari",
+    "meanings": [
+      "lamplight",
+      "light (in general)",
+      "brightness"
+    ],
+    "level": "N3",
+    "pos": [
+      "n"
+    ],
+    "jmdict_id": 1586210
+  },
+  {
+    "id": "7d26b9a262",
+    "word": "合図",
+    "reading": "あいず",
+    "romaji": "aizu",
+    "meanings": [
+      "sign",
+      "signal"
+    ],
+    "level": "N3",
+    "pos": [
+      "n",
+      "vs",
+      "vt",
+      "vi"
+    ],
+    "jmdict_id": 1284930
+  }
+]

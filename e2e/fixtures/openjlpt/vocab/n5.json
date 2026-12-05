@@ -1,0 +1,61 @@
+[
+  {
+    "id": "2ba96bef9a",
+    "word": "旅行",
+    "reading": "りょこう",
+    "romaji": "ryokou",
+    "meanings": [
+      "travel"
+    ],
+    "level": "N5",
+    "pos": [
+      "n",
+      "vs",
+      "vi"
+    ],
+    "jmdict_id": 1553170
+  },
+  {
+    "id": "86f67e2dc3",
+    "word": "食べる",
+    "reading": "たべる",
+    "romaji": "taberu",
+    "meanings": [
+      "to eat"
+    ],
+    "level": "N5",
+    "pos": [
+      "v1",
+      "vt"
+    ],
+    "jmdict_id": 1358280
+  },
+  {
+    "id": "5101640e7e",
+    "word": "写真",
+    "reading": "しゃしん",
+    "romaji": "shashin",
+    "meanings": [
+      "photograph"
+    ],
+    "level": "N5",
+    "pos": [
+      "n"
+    ],
+    "jmdict_id": 1321900
+  },
+  {
+    "id": "72c525f37a",
+    "word": "友達",
+    "reading": "ともだち",
+    "romaji": "tomodachi",
+    "meanings": [
+      "friend"
+    ],
+    "level": "N5",
+    "pos": [
+      "n"
+    ],
+    "jmdict_id": 1540170
+  }
+]

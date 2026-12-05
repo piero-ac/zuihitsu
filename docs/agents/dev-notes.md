@@ -21,7 +21,7 @@ pnpm e2e tests/sign-in.spec.ts --headed
 From a clean checkout this installs dependencies and the Playwright Chromium, creates or refreshes `grading/.venv` (`scripts/grading-venv.sh`, which reinstalls only when `grading/requirements*.txt` change), runs `docker compose up -d --wait`, then runs Playwright. Playwright:
 
 1. starts the **web servers** (an array in `e2e/playwright.config.ts`): the **stub LLM** on 58101, the **grading service** on 58100 (pointed at the stub via `ANTHROPIC_BASE_URL`), then the **web app**: `db:migrate`, then `next dev` on port 3100 with the env from `e2e/support/env.ts`. It reuses an already-running server locally but never in CI. If you change server env or config, or grading code (uvicorn runs without `--reload`), stop any stale server on 3100/58100/58101. (Playwright launches webServer *before* globalSetup. The migrate step is there because the readiness probe already needs the auth tables.)
-2. runs **global setup** (`e2e/support/global-setup.ts`): drops and recreates the `public` schema of `zuihitsu_test`, re-runs `db:migrate`, then `seed()`. Put seed data for later slices there.
+2. runs **global setup** (`e2e/support/global-setup.ts`): drops and recreates the `public` schema of `zuihitsu_test`, re-runs `db:migrate`, then `seed()`. Put seed data for later slices there. `seed()` imports the small OpenJLPT fixture in `e2e/fixtures/openjlpt` (see "OpenJLPT data" below), never the real snapshot.
 
 Requires Docker running. The registry can be slow from this machine, so the first `pnpm install` may take minutes.
 
@@ -63,6 +63,7 @@ Set the same vars for both `docker compose` and `pnpm e2e`. Compose's project na
 docker compose up -d --wait
 cp web/.env.example web/.env.local
 DATABASE_URL=postgres://zuihitsu:zuihitsu@localhost:54329/zuihitsu_dev pnpm --filter web db:migrate
+DATABASE_URL=postgres://zuihitsu:zuihitsu@localhost:54329/zuihitsu_dev pnpm --filter web db:import-openjlpt
 pnpm --filter web dev        # http://localhost:3000; magic links show up in Mailpit
 ```
 
@@ -84,7 +85,16 @@ Postgres data is in tmpfs: `docker compose down` wipes both `zuihitsu_dev` and `
 - Google sign-in returns to `/prompt`. That page's `requireLearnerWithLevel()` sends a new Learner to `/level`, the same path as the magic link. Better Auth links a Google sign-in to an existing Learner with the same (Google-verified) email.
 - `learnerLevel` is a Better Auth `user` additional field with `input: false`: clients can't set it through `/api/auth/*`. Change it only through `setLearnerLevel()`, which is called from the validated server action on `/level`.
 - Page guards are `requireLearner()` (signed in) and `requireLearnerWithLevel()` (signed in and has a level, else redirect to `/level`).
-- Migrations come from `pnpm --filter web db:migrate` (`web/scripts/migrate.ts`). It runs Better Auth's schema migration first, then applies `web/migrations/*.sql` once each in filename order (tracked in `app_migration`). Add app tables as new numbered SQL files (`0001_essays.sql` holds `essay` and `grade`; next is `0002_...`). Better Auth tables use camelCase quoted columns (`"user".id`, `"userId"`).
+- Migrations come from `pnpm --filter web db:migrate` (`web/scripts/migrate.ts`). It runs Better Auth's schema migration first, then applies `web/migrations/*.sql` once each in filename order (tracked in `app_migration`). Add app tables as new numbered SQL files (`0001_essays.sql` holds `essay` and `grade`; `0002_openjlpt.sql` holds `vocab_item`, `kanji` and `openjlpt_import`; next is `0003_...`). Better Auth tables use camelCase quoted columns (`"user".id`, `"userId"`).
+
+## OpenJLPT data
+
+- The snapshot is vendored in `web/data/openjlpt/` (vocab and kanji JSON for N5–N1, `NOTICE.md`, `LICENSE`, `meta.json`) and pinned by commit SHA in its `manifest.json`, which also holds each file's sha256. Pinned to `bf4e1ee`, the last upstream commit that touched `data/` as of 2026-12-05. Nothing fetches OpenJLPT at runtime.
+- Load it with `pnpm --filter web db:import-openjlpt [dir]` (`web/scripts/import-openjlpt.ts`, needs `DATABASE_URL` and migrations applied). It checks the sha256s, then in one transaction upserts `vocab_item` (by OpenJLPT's stable `id`) and `kanji` (by character), and marks rows missing from the snapshot `retired` instead of deleting them, so saved Essays and history keep their ids. Re-running is safe. Each run is logged in `openjlpt_import`. Production deploys must run it after `db:migrate`.
+- To update the snapshot (about monthly, ADR 0001): `pnpm --filter web openjlpt:fetch <40-char sha>` (`web/scripts/fetch-openjlpt.ts`) replaces the directory and rewrites the manifest. Review the diff, commit it, then re-import. Grammar isn't vendored yet: add `data/json/grammar/*.json` to `FILES` in the fetch script when Grammar Points need it.
+- The E2E fixture `e2e/fixtures/openjlpt/` is a hand-picked subset in the same format: N5 旅行, 食べる, 写真, 友達; N4 間, あいさつする; N3 挨拶, 相手, 明かり, 合図. Each level has exactly 4 words because a Prompt takes 4 Vocab Items, so an N5 or N3 Prompt shows exactly those. If you edit a fixture file, update its sha256 in the fixture's `manifest.json`.
+- `promptFor(learnerId, level)` (`web/src/lib/prompt.ts`) picks 4 non-retired Vocab Items at the Learner Level with a fixed per-Learner order (`md5(learnerId || id)`), so the Prompt shown and the one graded on submit agree. Prompt proposal and Drafts will replace this. The real data has odd candidates, such as the N4 interjection あ, which proposal may want to filter out (for example by `pos`).
+- Credits are on `/about` (linked from the footer of every page). Add jplens (Apache-2.0) there when its rules are used.
 
 ## Check Google sign-in by hand
 
