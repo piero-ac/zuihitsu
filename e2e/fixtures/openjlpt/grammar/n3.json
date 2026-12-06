@@ -1,1 +1,92 @@
-[]
+[
+  {
+    "id": "ni-totte",
+    "pattern": "〜にとって",
+    "romaji": "ni totte",
+    "level": "N3",
+    "meaning": "for; to (from the standpoint of)",
+    "formation": "Noun + にとって / Noun + にとっての + Noun",
+    "examples": [
+      {
+        "ja": "私にとって、家族は何よりも大切なものです。",
+        "furigana": "{私|わたし}にとって、{家族|かぞく}は{何|なに}よりも{大切|たいせつ}なものです。",
+        "en": "To me, family is more important than anything."
+      },
+      {
+        "ja": "このあたりの坂道は、お年寄りにとってはかなり大変だ。",
+        "furigana": "このあたりの{坂道|さかみち}は、お{年寄|としよ}りにとってはかなり{大変|たいへん}だ。",
+        "en": "The slopes around here are quite tough for elderly people."
+      },
+      {
+        "ja": "留学は、彼にとっていい経験になったようだ。",
+        "furigana": "{留学|りゅうがく}は、{彼|かれ}にとっていい{経験|けいけん}になったようだ。",
+        "en": "Studying abroad seems to have been a good experience for him."
+      }
+    ],
+    "tags": [
+      "standpoint"
+    ],
+    "notes": "Followed by an evaluation (大切だ, 難しい, 便利だ). Not for actions or attitudes toward someone; use 〜に対して for those."
+  },
+  {
+    "id": "zu-ni",
+    "pattern": "〜ずに",
+    "romaji": "zu ni",
+    "level": "N3",
+    "meaning": "without doing",
+    "formation": "Verb-nai stem + ずに",
+    "examples": [
+      {
+        "ja": "けさは朝ご飯を食べずに家を出た。",
+        "furigana": "けさは{朝|あさ}ご{飯|はん}を{食|た}べずに{家|いえ}を{出|で}た。",
+        "en": "This morning I left home without eating breakfast."
+      },
+      {
+        "ja": "辞書を使わずに、この新聞記事が読めますか。",
+        "furigana": "{辞書|じしょ}を{使|つか}わずに、この{新聞|しんぶん}{記事|きじ}が{読|よ}めますか。",
+        "en": "Can you read this newspaper article without using a dictionary?"
+      },
+      {
+        "ja": "彼は誰にも相談せずに、会社を辞めてしまった。",
+        "furigana": "{彼|かれ}は{誰|だれ}にも{相談|そうだん}せずに、{会社|かいしゃ}を{辞|や}めてしまった。",
+        "en": "He quit the company without consulting anyone."
+      }
+    ],
+    "tags": [
+      "negation",
+      "manner",
+      "written"
+    ],
+    "notes": "More formal, written-style equivalent of 〜ないで. Irregular: する → せずに (not しずに), 来る → 来ずに (こずに)."
+  },
+  {
+    "id": "tabi-ni",
+    "pattern": "〜たびに",
+    "romaji": "tabi ni",
+    "level": "N3",
+    "meaning": "every time; whenever",
+    "formation": "Verb-dict / Noun + の + たびに",
+    "examples": [
+      {
+        "ja": "この写真を見るたびに、大学時代を思い出す。",
+        "furigana": "この{写真|しゃしん}を{見|み}るたびに、{大学|だいがく}{時代|じだい}を{思|おも}い{出|だ}す。",
+        "en": "Every time I look at this photo, I remember my university days."
+      },
+      {
+        "ja": "姉は出張のたびに、お土産を買ってきてくれる。",
+        "furigana": "{姉|あね}は{出張|しゅっちょう}のたびに、お{土産|みやげ}を{買|か}ってきてくれる。",
+        "en": "My older sister brings me a souvenir every time she goes on a business trip."
+      },
+      {
+        "ja": "この川は、大雨が降るたびにあふれて、道が通れなくなる。",
+        "furigana": "この{川|かわ}は、{大雨|おおあめ}が{降|ふ}るたびにあふれて、{道|みち}が{通|とお}れなくなる。",
+        "en": "Every time there's heavy rain, this river overflows and the road becomes impassable."
+      }
+    ],
+    "tags": [
+      "time",
+      "tendency"
+    ],
+    "notes": "Each time A happens, B happens too. More emphatic than 〜と or 〜ときはいつも."
+  }
+]
