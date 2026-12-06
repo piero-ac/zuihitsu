@@ -67,8 +67,7 @@ export async function gradeEssay(essay: string, learnerLevel: LearnerLevel, prom
         prompt: {
           minLength: prompt.minLength,
           maxLength: prompt.maxLength,
-          // Polite until Prompts carry their own Politeness Level (N3 Learners will choose).
-          politenessLevel: "polite",
+          politenessLevel: prompt.politenessLevel ?? "polite",
           targetItems: prompt.targetItems.map(toContract),
         },
       }),

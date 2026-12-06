@@ -20,7 +20,8 @@ export type GradedEssay = {
 
 /**
  * Saves an Essay with its Grade, together: a Grade is saved only once fully
- * produced. The same transaction counts the grading toward the daily limit.
+ * produced. The same transaction updates the Target Item History and counts the grading
+ * toward the daily limit.
  */
 export async function saveGradedEssay(input: {
   learnerId: string;
@@ -58,6 +59,14 @@ export async function saveGradedEssay(input: {
            (essay_id, position, start_offset, end_offset, category, severity, explanation, alternatives)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
         [essayId, position, a.start, a.end, a.category, a.severity, a.explanation, JSON.stringify(a.alternatives)],
+      );
+    }
+    // The Learner's Target Item History, which proposes their next Prompts.
+    for (const item of grade.targetItems) {
+      await client.query(
+        `INSERT INTO target_item_history (essay_id, learner_id, item_id, state, graded_at)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [essayId, input.learnerId, item.id, item.state, input.gradedAt],
       );
     }
     await recordGrading(client, input.learnerId, input.gradedAt);

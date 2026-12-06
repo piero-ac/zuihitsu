@@ -5,7 +5,14 @@ import { redirect } from "next/navigation";
 import { requireLearnerWithLevel } from "@/lib/auth";
 import { now } from "@/lib/clock";
 import { gradingAllowance, limitReachedMessage } from "@/lib/daily-limit";
-import { deleteDraft, findDraft, saveDraftText, startNewDraft } from "@/lib/drafts";
+import {
+  deleteDraft,
+  findDraft,
+  saveDraftText,
+  setDraftPolitenessLevel,
+  startNewDraft,
+  swapDraftTargetItem,
+} from "@/lib/drafts";
 import { saveGradedEssay } from "@/lib/essays";
 import { gradeEssay } from "@/lib/grading";
 
@@ -68,6 +75,32 @@ export async function saveDraft(draftId: unknown, text: unknown): Promise<boolea
 /** Discards the Learner's Draft and starts a new Prompt. The editor confirms first when there is text to lose. */
 export async function startNewPrompt(): Promise<void> {
   const learner = await requireLearnerWithLevel();
-  await startNewDraft(learner.id, learner.learnerLevel);
+  await startNewDraft(learner.id, learner.learnerLevel, await now());
   refresh();
+}
+
+/**
+ * Swaps one Target Item of the Draft's Prompt for another of the same kind from the same pool.
+ * Returns a message when nothing was swapped.
+ */
+export async function swapTargetItem(draftId: unknown, itemId: unknown): Promise<string | null> {
+  const learner = await requireLearnerWithLevel();
+  if (typeof draftId !== "string" || !UUID.test(draftId) || typeof itemId !== "string") {
+    return "This Prompt was replaced or already submitted. Reload the page to continue.";
+  }
+  const result = await swapDraftTargetItem(learner.id, draftId, itemId, await now());
+  if (result === "gone") return "This Prompt was replaced or already submitted. Reload the page to continue.";
+  if (result === "none") return "There is nothing else to swap in for this one.";
+  refresh();
+  return null;
+}
+
+/** An N3 (or higher) Learner's choice of polite or plain form for their Draft's Prompt. */
+export async function choosePolitenessLevel(draftId: unknown, politenessLevel: unknown): Promise<boolean> {
+  const learner = await requireLearnerWithLevel();
+  if (typeof draftId !== "string" || !UUID.test(draftId)) return false;
+  if (politenessLevel !== "polite" && politenessLevel !== "plain") return false;
+  const saved = await setDraftPolitenessLevel(learner.id, draftId, politenessLevel);
+  if (saved) refresh();
+  return saved;
 }

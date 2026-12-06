@@ -16,7 +16,8 @@ is never called in tests.
                      (optional)}. Optional feedback fields (see
                      e2e/support/stub-llm.ts): "annotations": [...] (LLM
                      format, default none), "overallFeedback": str (default a
-                     stock sentence), "padding": {"flagged": bool,
+                     stock sentence; "{politenessLevel}" in it is replaced by
+                     the request's Politeness Level), "padding": {"flagged": bool,
                      "explanation": str} (default not flagged). The newest matching script wins. Tests use
                      their own Essay text, so scripts from parallel tests don't
                      collide.
@@ -41,12 +42,14 @@ _lock = threading.Lock()
 DEFAULT_OVERALL_FEEDBACK = "Stub feedback: clear sentences overall. Next, try joining short sentences with から."
 
 
-def _feedback(script: dict | None) -> dict:
-    """The Annotations, Overall Feedback and padding flag: scripted, else none, stock text, not flagged."""
+def _feedback(script: dict | None, payload: dict) -> dict:
+    """The Annotations, Overall Feedback and padding flag: scripted, else none, stock text, not flagged.
+    "{politenessLevel}" in a scripted Overall Feedback becomes the Politeness Level the Essay was graded in."""
     script = script or {}
+    feedback = script.get("overallFeedback", DEFAULT_OVERALL_FEEDBACK)
     return {
         "annotations": script.get("annotations", []),
-        "overall_feedback": script.get("overallFeedback", DEFAULT_OVERALL_FEEDBACK),
+        "overall_feedback": feedback.replace("{politenessLevel}", str(payload.get("politenessLevel"))),
         "padding": script.get("padding", {"flagged": False}),
     }
 
@@ -74,7 +77,7 @@ def _respond(request: dict) -> tuple[int, dict]:
             for i in payload["targetItems"]
         ]
     return 200, _message(
-        request, [{"type": "tool_use", "id": "toolu_stub", "name": TOOL_NAME, "input": {"items": items, **_feedback(script)}}]
+        request, [{"type": "tool_use", "id": "toolu_stub", "name": TOOL_NAME, "input": {"items": items, **_feedback(script, payload)}}]
     )
 
 
