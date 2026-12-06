@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from zuihitsu_grading.rules import RULES_DIR, gate_failures, load_curated
+from zuihitsu_grading.rules import RULES_DIR, RuleBook, detect_grammar, gate_failures, load_curated
 
 OPENJLPT_GRAMMAR = Path(__file__).parents[2] / "web" / "data" / "openjlpt" / "grammar"
 
@@ -52,3 +52,30 @@ def test_rules_derived_from_jplens_name_their_source_rule():
     for r in RULES:
         if r.derived_from is not None:
             assert r.derived_from.startswith("jplens:") and len(r.derived_from) > len("jplens:"), r.id
+
+
+# The seeded E2E fixture puts only 〜ている, 〜てから and 〜たことがある in N5
+# Prompts, so the other N5 rules are checked together here, on a whole Essay.
+# Uses 〜が好き, 〜前に, もう〜た, 〜ながら and 〜ましょう. 後で is "later", not 〜後で.
+MUSIC_ESSAY = (
+    "私は音楽が大好きです。毎晩、寝る前にピアノの曲を聞きます。今日はもう宿題をしました。"
+    "今から好きな曲を聞きながら、本を読みます。週末は一緒にコンサートへ行きましょう。後で電話します。"
+)
+
+
+def test_the_live_n5_grammar_points_include_the_common_ones():
+    n5 = [r for r in RuleBook.load().live.values() if r.level == "N5"]
+    assert len(n5) >= 30
+    assert {"nagara", "mae-ni", "mou-ta", "ga-suki-ga-kirai", "mashou", "ato-de"} <= {r.id for r in n5}
+
+
+def test_an_n5_essay_has_each_grammar_point_it_uses_detected_and_no_other():
+    live = RuleBook.load().live
+    ids = ["ga-suki-ga-kirai", "mae-ni", "mou-ta", "nagara", "mashou", "ato-de"]
+    assert detect_grammar(MUSIC_ESSAY, [live[i] for i in ids]) == {
+        "ga-suki-ga-kirai",
+        "mae-ni",
+        "mou-ta",
+        "nagara",
+        "mashou",
+    }

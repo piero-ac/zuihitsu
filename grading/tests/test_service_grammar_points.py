@@ -1,4 +1,6 @@
-"""The service offers and grades only Grammar Points whose rule passes its test sentences."""
+"""The service offers and grades only Grammar Points whose rule passes its test sentences.
+
+A unit test because it checks the Detection Rule gate (a spec unit area); the Learner only sees its effect."""
 
 import json
 
@@ -6,8 +8,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from zuihitsu_grading.app import create_app
-from zuihitsu_grading.llm import ItemJudgement, Judgement, Padding
 from zuihitsu_grading.rules import RuleBook
+from tests.judges import JudgeDetectedAsCorrect
 
 SECRET = "secret"
 AUTH = {"authorization": f"Bearer {SECRET}"}
@@ -35,23 +37,13 @@ BROKEN = {
 NO_RULE = {"id": "te-oku", "pattern": "〜ておく"}
 
 
-class JudgeAllCorrect:
-    def judge(self, *, items, **_):
-        return Judgement(
-            items={i.id: ItemJudgement(correct=i.detected, clear_attempt=False) for i in items},
-            annotations=[],
-            overall_feedback="",
-            padding=Padding(flagged=False),
-        )
-
-
 @pytest.fixture
 def client(tmp_path):
     (tmp_path / "n4.json").write_text(
         json.dumps({"level": "N4", "grammar_points": [TE_SHIMAU, BROKEN, NO_RULE]}, ensure_ascii=False),
         encoding="utf-8",
     )
-    return TestClient(create_app(JudgeAllCorrect(), shared_secret=SECRET, rule_book=RuleBook.load(tmp_path)))
+    return TestClient(create_app(JudgeDetectedAsCorrect(), shared_secret=SECRET, rule_book=RuleBook.load(tmp_path)))
 
 
 def grade(client, essay, item_id):

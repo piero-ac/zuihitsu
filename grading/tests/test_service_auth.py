@@ -1,12 +1,16 @@
-"""Only the web app can call the grading service: /grade needs the shared secret."""
+"""Only the web app can call the grading service: /grade needs the shared secret.
+
+A unit test because it is a security boundary with no Learner-visible surface to test through."""
 
 import pytest
 from fastapi.testclient import TestClient
 
 from zuihitsu_grading.app import create_app
-from zuihitsu_grading.llm import ItemJudgement, Judgement, Padding
+from tests.judges import JudgeDetectedAsCorrect, JudgeThatMustNotBeCalled
 
 SECRET = "s3cret-shared-with-the-web-app"
+
+NOT_CALLED = JudgeThatMustNotBeCalled("an unauthenticated request must not reach the LLM")
 
 REQUEST = {
     "essay": "きのう、ともだちとりょこうしました。とてもたのしかったです。",
@@ -19,23 +23,8 @@ REQUEST = {
 }
 
 
-class JudgeAllCorrect:
-    def judge(self, *, items, **_):
-        return Judgement(
-            items={i.id: ItemJudgement(correct=True, clear_attempt=False) for i in items},
-            annotations=[],
-            overall_feedback="Well done.",
-            padding=Padding(flagged=False),
-        )
-
-
-class JudgeThatMustNotBeCalled:
-    def judge(self, **_):
-        raise AssertionError("an unauthenticated request must not reach the LLM")
-
-
 def test_grades_a_request_that_carries_the_shared_secret():
-    client = TestClient(create_app(JudgeAllCorrect(), shared_secret=SECRET))
+    client = TestClient(create_app(JudgeDetectedAsCorrect(), shared_secret=SECRET))
     res = client.post("/grade", json=REQUEST, headers={"authorization": f"Bearer {SECRET}"})
     assert res.status_code == 200
     assert res.json()["targetItems"] == [{"id": "ryokou", "state": "satisfied"}]
@@ -48,18 +37,18 @@ def test_grades_a_request_that_carries_the_shared_secret():
     ids=["no header", "wrong secret", "not bearer", "other header"],
 )
 def test_rejects_a_request_without_the_shared_secret(headers):
-    client = TestClient(create_app(JudgeThatMustNotBeCalled(), shared_secret=SECRET))
+    client = TestClient(create_app(NOT_CALLED, shared_secret=SECRET))
     res = client.post("/grade", json=REQUEST, headers=headers)
     assert res.status_code == 401
     assert res.json() == {"error": "unauthorized"}
 
 
 def test_health_stays_open_for_the_platform_health_check():
-    client = TestClient(create_app(JudgeThatMustNotBeCalled(), shared_secret=SECRET))
+    client = TestClient(create_app(NOT_CALLED, shared_secret=SECRET))
     assert client.get("/health").status_code == 200
 
 
 @pytest.mark.parametrize("secret", ["", None])
 def test_refuses_to_start_without_a_shared_secret(secret):
     with pytest.raises(ValueError):
-        create_app(JudgeThatMustNotBeCalled(), shared_secret=secret)
+        create_app(NOT_CALLED, shared_secret=secret)
