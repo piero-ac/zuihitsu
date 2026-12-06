@@ -1,0 +1,148 @@
+[
+  {
+    "id": "d1a343e501",
+    "word": "間",
+    "reading": "あいだ",
+    "romaji": "aida",
+    "meanings": [
+      "a space"
+    ],
+    "level": "N4",
+    "pos": [
+      "n"
+    ],
+    "jmdict_id": 1215230
+  },
+  {
+    "id": "c3c3ac9f48",
+    "word": "あいさつする",
+    "reading": "あいさつする",
+    "romaji": "aisatsusuru",
+    "meanings": [
+      "to greet"
+    ],
+    "level": "N4",
+    "pos": [
+      "n",
+      "vs",
+      "vi"
+    ],
+    "jmdict_id": 1151120
+  },
+  {
+    "id": "83af91b7eb",
+    "word": "会議",
+    "reading": "かいぎ",
+    "romaji": "kaigi",
+    "meanings": [
+      "meeting"
+    ],
+    "level": "N4",
+    "pos": [
+      "n",
+      "vs",
+      "vi",
+      "vt"
+    ],
+    "jmdict_id": 1198360
+  },
+  {
+    "id": "ea150f3d48",
+    "word": "科学",
+    "reading": "かがく",
+    "romaji": "kagaku",
+    "meanings": [
+      "science"
+    ],
+    "level": "N4",
+    "pos": [
+      "n"
+    ],
+    "jmdict_id": 1192700
+  },
+  {
+    "id": "a1afb31e7b",
+    "word": "季節",
+    "reading": "きせつ",
+    "romaji": "kisetsu",
+    "meanings": [
+      "season"
+    ],
+    "level": "N4",
+    "pos": [
+      "n",
+      "adj-no"
+    ],
+    "jmdict_id": 1222840
+  },
+  {
+    "id": "7a7b79370f",
+    "word": "教会",
+    "reading": "きょうかい",
+    "romaji": "kyoukai",
+    "meanings": [
+      "church"
+    ],
+    "level": "N4",
+    "pos": [
+      "n"
+    ],
+    "jmdict_id": 1237030
+  },
+  {
+    "id": "0f74a8f3a4",
+    "word": "空港",
+    "reading": "くうこう",
+    "romaji": "kuukou",
+    "meanings": [
+      "airport"
+    ],
+    "level": "N4",
+    "pos": [
+      "n"
+    ],
+    "jmdict_id": 1245570
+  },
+  {
+    "id": "7c6d792073",
+    "word": "趣味",
+    "reading": "しゅみ",
+    "romaji": "shumi",
+    "meanings": [
+      "hobby"
+    ],
+    "level": "N4",
+    "pos": [
+      "n"
+    ],
+    "jmdict_id": 1329000
+  },
+  {
+    "id": "689dc7a66e",
+    "word": "小説",
+    "reading": "しょうせつ",
+    "romaji": "shousetsu",
+    "meanings": [
+      "novel"
+    ],
+    "level": "N4",
+    "pos": [
+      "n"
+    ],
+    "jmdict_id": 1348430
+  },
+  {
+    "id": "bcb7922671",
+    "word": "歴史",
+    "reading": "れきし",
+    "romaji": "rekishi",
+    "meanings": [
+      "history"
+    ],
+    "level": "N4",
+    "pos": [
+      "n"
+    ],
+    "jmdict_id": 1558050
+  }
+]

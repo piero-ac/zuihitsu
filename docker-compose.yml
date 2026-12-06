@@ -1,0 +1,32 @@
+# Local/test infrastructure. Ports are overridable so several checkouts
+# (e.g. agent worktrees) can run side by side.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: zuihitsu
+      POSTGRES_PASSWORD: zuihitsu
+      POSTGRES_DB: zuihitsu_test
+    ports:
+      - "${ZUIHITSU_PG_PORT:-54329}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zuihitsu -d zuihitsu_test"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    # Data lives in memory: fast, and every `docker compose up` after a `down` starts clean.
+    tmpfs:
+      - /var/lib/postgresql/data
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "${ZUIHITSU_SMTP_PORT:-51025}:1025"
+      - "${ZUIHITSU_MAILPIT_PORT:-58025}:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 1s
+      timeout: 3s
+      retries: 30

@@ -1,0 +1,53 @@
+[
+  {
+    "character": "日",
+    "level": "N5",
+    "strokes": 4,
+    "grade": 1,
+    "freq": 1,
+    "radical": "日",
+    "radical_number": 72,
+    "onyomi": [
+      "ニチ",
+      "ジツ"
+    ],
+    "kunyomi": [
+      "ひ",
+      "-び",
+      "-か"
+    ],
+    "meanings": [
+      "day",
+      "sun",
+      "Japan",
+      "counter for days"
+    ],
+    "nanori": [],
+    "words": []
+  },
+  {
+    "character": "食",
+    "level": "N5",
+    "strokes": 9,
+    "grade": 2,
+    "freq": 328,
+    "radical": "食",
+    "radical_number": 184,
+    "onyomi": [
+      "ショク",
+      "ジキ"
+    ],
+    "kunyomi": [
+      "く.う",
+      "く.らう",
+      "た.べる",
+      "は.む"
+    ],
+    "meanings": [
+      "eat",
+      "food"
+    ],
+    "nanori": [],
+    "words": []
+  }
+]

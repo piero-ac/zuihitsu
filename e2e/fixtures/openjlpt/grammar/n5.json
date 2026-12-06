@@ -1,0 +1,90 @@
+[
+  {
+    "id": "te-iru",
+    "pattern": "〜ている",
+    "romaji": "te iru",
+    "level": "N5",
+    "meaning": "be doing (ongoing action); be in a state (result of a change); do regularly",
+    "formation": "Verb-te + いる",
+    "examples": [
+      {
+        "ja": "弟は今、部屋でゲームをしています。",
+        "furigana": "{弟|おとうと}は{今|いま}、{部屋|へや}でゲームをしています。",
+        "en": "My younger brother is playing a game in his room now."
+      },
+      {
+        "ja": "姉は結婚しています。",
+        "furigana": "{姉|あね}は{結婚|けっこん}しています。",
+        "en": "My older sister is married."
+      },
+      {
+        "ja": "窓が開いています。",
+        "furigana": "{窓|まど}が{開|あ}いています。",
+        "en": "The window is open."
+      }
+    ],
+    "tags": [
+      "state"
+    ],
+    "notes": "With action verbs (食べる, 読む) it shows an action in progress; with change verbs (結婚する, 開く, 知る) it shows the resulting state. Polite: 〜ています."
+  },
+  {
+    "id": "te-kara",
+    "pattern": "〜てから",
+    "romaji": "te kara",
+    "level": "N5",
+    "meaning": "after doing; (do A) and then (B); since",
+    "formation": "Verb-te + から",
+    "examples": [
+      {
+        "ja": "手を洗ってから、ご飯を食べましょう。",
+        "furigana": "{手|て}を{洗|あら}ってから、ご{飯|はん}を{食|た}べましょう。",
+        "en": "Let's wash our hands and then eat."
+      },
+      {
+        "ja": "宿題をしてから、テレビを見ます。",
+        "furigana": "{宿題|しゅくだい}をしてから、テレビを{見|み}ます。",
+        "en": "I'll watch TV after I do my homework."
+      },
+      {
+        "ja": "日本に来てから、毎日日本語を勉強しています。",
+        "furigana": "{日本|にほん}に{来|き}てから、{毎日|まいにち}{日本語|にほんご}を{勉強|べんきょう}しています。",
+        "en": "Since coming to Japan, I've been studying Japanese every day."
+      }
+    ],
+    "tags": [
+      "sequence",
+      "time"
+    ],
+    "notes": "Stresses that A is finished before B starts, more clearly than a plain て. With ている in the main clause it often means 'since'."
+  },
+  {
+    "id": "ta-koto-ga-aru",
+    "pattern": "〜たことがある",
+    "romaji": "ta koto ga aru",
+    "level": "N5",
+    "meaning": "have (ever) done; have the experience of doing",
+    "formation": "Verb-ta + ことがある",
+    "examples": [
+      {
+        "ja": "富士山に登ったことがあります。",
+        "furigana": "{富士山|ふじさん}に{登|のぼ}ったことがあります。",
+        "en": "I have climbed Mt. Fuji."
+      },
+      {
+        "ja": "日本の映画を見たことがありますか。",
+        "furigana": "{日本|にほん}の{映画|えいが}を{見|み}たことがありますか。",
+        "en": "Have you ever seen a Japanese movie?"
+      },
+      {
+        "ja": "私は馬に乗ったことがありません。",
+        "furigana": "{私|わたし}は{馬|うま}に{乗|の}ったことがありません。",
+        "en": "I have never ridden a horse."
+      }
+    ],
+    "tags": [
+      "experience"
+    ],
+    "notes": "Talks about life experience, not something just done: きのう食べたことがある is wrong. Negative 〜たことがありません means 'have never'."
+  }
+]

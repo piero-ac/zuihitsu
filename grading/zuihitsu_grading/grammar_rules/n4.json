@@ -1,0 +1,969 @@
+{
+  "level": "N4",
+  "grammar_points": [
+    {
+      "id": "te-ageru",
+      "pattern": "〜てあげる",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          "て|で:接続助詞 あげる|上げる:動詞"
+        ],
+        "derived_from": "jplens:teageru",
+        "should_match": [
+          "妹に本を読んであげた。",
+          "友達に料理を作ってあげました。",
+          "重そうだね。持ってあげようか。",
+          "弟に宿題を教えてあげない。"
+        ],
+        "near_misses": [
+          "弟に古いゲームをあげた。",
+          "質問がある人は手を上げてください。",
+          "母に花をあげて、帰りました。"
+        ]
+      }
+    },
+    {
+      "id": "te-kureru",
+      "pattern": "〜てくれる",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          "て|で:接続助詞 くれる|呉れる:動詞"
+        ],
+        "derived_from": "jplens:tekureru",
+        "should_match": [
+          "友達が引っ越しを手伝ってくれた。",
+          "姉が駅まで送ってくれました。",
+          "ちょっと待ってくれない？",
+          "父は何も教えてくれません。"
+        ],
+        "near_misses": [
+          "姉が誕生日にかばんをくれました。",
+          "友達がおかしをくれて、うれしかった。"
+        ]
+      }
+    },
+    {
+      "id": "te-morau",
+      "pattern": "〜てもらう",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          "て|で:接続助詞 もらう|貰う:動詞"
+        ],
+        "derived_from": "jplens:temorau",
+        "should_match": [
+          "先生に作文を直してもらった。",
+          "友達に写真を撮ってもらいました。",
+          "医者に診てもらったほうがいい。",
+          "兄に車で送ってもらえませんか。"
+        ],
+        "near_misses": [
+          "誕生日に時計をもらった。",
+          "友達から手紙をもらって、読みました。"
+        ]
+      }
+    },
+    {
+      "id": "te-iku",
+      "pattern": "〜ていく",
+      "wikibooks": null,
+      "rule": {
+        "sequences": [
+          "て|で:接続助詞 いく|行く:動詞",
+          "てく|でく:助動詞"
+        ],
+        "derived_from": "jplens:teiku_kuru",
+        "should_match": [
+          "これからも日本語の勉強を続けていきます。",
+          "駅まで歩いていった。",
+          "傘を持っていって。",
+          "人が少しずつ減っていくでしょう。"
+        ],
+        "near_misses": [
+          "毎朝、会社へ行きます。",
+          "公園へ行って、テニスをしました。",
+          "来週、友達と海に行く。"
+        ]
+      }
+    },
+    {
+      "id": "te-kuru",
+      "pattern": "〜てくる",
+      "wikibooks": null,
+      "rule": {
+        "sequences": [
+          "て|で:接続助詞 くる|来る:動詞"
+        ],
+        "derived_from": "jplens:teiku_kuru",
+        "should_match": [
+          "だんだん寒くなってきた。",
+          "コンビニでお茶を買ってきます。",
+          "弟が走ってきました。",
+          "雨が降ってくるかもしれない。"
+        ],
+        "near_misses": [
+          "友達が家に来ました。",
+          "日本に来て、もう三年になります。",
+          "来月、母が来る。"
+        ]
+      }
+    },
+    {
+      "id": "te-shimau-chau",
+      "pattern": "〜てしまう / 〜ちゃう",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          "て|で:接続助詞 しまう|仕舞う:動詞",
+          "ちゃう|じゃう|ちまう|じまう:助動詞"
+        ],
+        "derived_from": "jplens:teshimau",
+        "should_match": [
+          "財布をなくしてしまった。",
+          "宿題を忘れちゃった。",
+          "ビールを全部飲んじゃった。",
+          "電車の中で寝てしまいました。"
+        ],
+        "near_misses": [
+          "本を箱にしまった。",
+          "服をたんすにしまいました。",
+          "使ったはさみはここにしまってください。"
+        ]
+      }
+    },
+    {
+      "id": "te-oku",
+      "pattern": "〜ておく",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          "て|で:接続助詞 おく|置く:動詞",
+          "とく|どく:助動詞"
+        ],
+        "derived_from": "jplens:teoku",
+        "should_match": [
+          "旅行の前に切符を買っておく。",
+          "ホテルを予約しておきました。",
+          "窓を開けておいてください。",
+          "ここに置いとくね。"
+        ],
+        "near_misses": [
+          "本を机の上に置いた。",
+          "かばんはいすに置いて、座りました。"
+        ]
+      }
+    },
+    {
+      "id": "te-miru",
+      "pattern": "〜てみる",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          "て|で:接続助詞 みる|見る:動詞"
+        ],
+        "derived_from": "jplens:temiru",
+        "should_match": [
+          "一度食べてみよう。",
+          "新しい靴をはいてみました。",
+          "このゲームをやってみたい。",
+          "先生に聞いてみてください。"
+        ],
+        "near_misses": [
+          "毎晩テレビを見る。",
+          "写真を見て、笑いました。",
+          "友達と映画を見ました。"
+        ]
+      }
+    },
+    {
+      "id": "te-aru",
+      "pattern": "〜てある",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          "て|で:接続助詞 ある|有る|在る:動詞"
+        ],
+        "derived_from": "jplens:tearu",
+        "should_match": [
+          "壁に絵が掛けてある。",
+          "黒板に名前が書いてあります。",
+          "ビールは冷やしてありますか。",
+          "窓が開けてあった。"
+        ],
+        "near_misses": [
+          "机の上に本がある。",
+          "彼はこの学校の先生である。",
+          "時間があって、映画を見ました。"
+        ]
+      }
+    },
+    {
+      "id": "toki",
+      "pattern": "〜とき",
+      "wikibooks": null,
+      "rule": {
+        "sequences": [
+          ":動詞|:形容詞|:助動詞 とき|時:名詞",
+          "の:格助詞 とき|時:名詞"
+        ],
+        "derived_from": "jplens:jg4_079",
+        "should_match": [
+          "子供のとき、よく川で泳ぎました。",
+          "暇なとき、本を読みます。",
+          "日本へ行った時、写真をたくさん撮りました。",
+          "寒いときは、温かいお茶を飲む。"
+        ],
+        "near_misses": [
+          "時々、公園を散歩します。",
+          "毎朝六時に起きます。",
+          "その時計は高いです。"
+        ]
+      }
+    },
+    {
+      "id": "sou-da-appearance",
+      "pattern": "〜そうだ（appearance）",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          ":動詞;連用形|:形容詞;語幹|:形状詞|:名詞|:助動詞;連用形 そう:形状詞"
+        ],
+        "derived_from": "jplens:sou_look",
+        "should_match": [
+          "雨が降りそうだ。",
+          "このケーキはおいしそうですね。",
+          "子供たちは元気そうでした。",
+          "この問題は難しくなさそうだ。"
+        ],
+        "near_misses": [
+          "天気予報によると、明日は雨が降るそうです。",
+          "そうですね、行きましょう。",
+          "そう思います。"
+        ]
+      }
+    },
+    {
+      "id": "sou-da-hearsay",
+      "pattern": "〜そうだ（hearsay）",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          "そう:名詞 だ|です"
+        ],
+        "derived_from": "jplens:sou_hearsay",
+        "should_match": [
+          "明日は雨が降るそうだ。",
+          "あの店のラーメンはおいしいそうです。",
+          "田中さんは先生だそうです。",
+          "駅の近くは静かだそうだ。"
+        ],
+        "near_misses": [
+          "雨が降りそうだ。",
+          "このケーキはおいしそうです。",
+          "そうですね。",
+          "そうだ、図書館に行こう。"
+        ]
+      }
+    },
+    {
+      "id": "rashii",
+      "pattern": "〜らしい（hearsay/conjecture）",
+      "wikibooks": "N3",
+      "rule": {
+        "sequences": [
+          "らしい:助動詞"
+        ],
+        "derived_from": "jplens:rashii",
+        "should_match": [
+          "彼は結婚したらしい。",
+          "明日は雨らしいです。",
+          "あの店はもう閉まったらしいよ。",
+          "このレストランは有名らしい。"
+        ],
+        "near_misses": [
+          "今日は春らしい天気だ。",
+          "この映画は素晴らしい。",
+          "男らしい人が好きです。"
+        ]
+      }
+    },
+    {
+      "id": "mitai",
+      "pattern": "〜みたい",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          "みたい:形状詞"
+        ],
+        "derived_from": "jplens:mitai",
+        "should_match": [
+          "雨が降ったみたいだ。",
+          "あの人は子供みたいに笑う。",
+          "誰もいないみたいです。",
+          "夢みたいな話ですね。"
+        ],
+        "near_misses": [
+          "あの映画を見たい。",
+          "日本の古い町を見てみたいです。"
+        ]
+      }
+    },
+    {
+      "id": "sugiru",
+      "pattern": "〜すぎる",
+      "wikibooks": "N5",
+      "rule": {
+        "sequences": [
+          ":動詞;連用形|:形容詞;語幹|:形状詞|:名詞 すぎる|過ぎる:動詞",
+          "~過ぎる:動詞|~すぎる:動詞"
+        ],
+        "derived_from": "jplens:sugiru",
+        "should_match": [
+          "食べすぎた。",
+          "この服は高すぎる。",
+          "昨日はお酒を飲み過ぎました。",
+          "この部屋は静かすぎて、少しこわい。"
+        ],
+        "near_misses": [
+          "夏休みはすぐに過ぎた。",
+          "三時過ぎに友達が来ました。",
+          "駅を過ぎて、右に曲がってください。"
+        ]
+      }
+    },
+    {
+      "id": "tsumori",
+      "pattern": "〜つもり",
+      "wikibooks": "N5",
+      "rule": {
+        "sequences": [
+          ":動詞|:助動詞 つもり|積もり:名詞"
+        ],
+        "derived_from": "jplens:tsumori",
+        "should_match": [
+          "来年留学するつもりだ。",
+          "今日はどこにも行かないつもりです。",
+          "週末は家で休むつもりでした。"
+        ],
+        "near_misses": [
+          "雪がたくさん積もりました。",
+          "夜の間に雪が積もり、道が白くなった。"
+        ]
+      }
+    },
+    {
+      "id": "koto-ni-suru",
+      "pattern": "〜ことにする",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          "こと|事 に する|為る"
+        ],
+        "derived_from": "jplens:kotoni_suru",
+        "should_match": [
+          "毎朝走ることにした。",
+          "お酒は飲まないことにしました。",
+          "来年から日本語を勉強することにします。",
+          "毎晩日記を書くことにしている。"
+        ],
+        "near_misses": [
+          "来月、大阪に転勤することになった。",
+          "その事について話しましょう。",
+          "このことは誰にも言わないで。"
+        ]
+      }
+    },
+    {
+      "id": "koto-ni-naru",
+      "pattern": "〜ことになる",
+      "wikibooks": "N3",
+      "rule": {
+        "sequences": [
+          "こと|事 に なる|成る"
+        ],
+        "derived_from": "jplens:kotoni_naru",
+        "should_match": [
+          "来月、大阪に転勤することになった。",
+          "来週から新しい店で働くことになりました。",
+          "会議は三時からということになっている。"
+        ],
+        "near_misses": [
+          "毎朝走ることにした。",
+          "大変なことが起きた。",
+          "冬になると、寒くなります。"
+        ]
+      }
+    },
+    {
+      "id": "koto-ga-dekiru",
+      "pattern": "〜ことができる",
+      "wikibooks": null,
+      "rule": {
+        "sequences": [
+          "こと|事 が|は|も できる|出来る"
+        ],
+        "derived_from": "jplens:kotogadekiru",
+        "should_match": [
+          "日本語を話すことができる。",
+          "ここで写真を撮ることはできません。",
+          "子供のとき、泳ぐことができなかった。"
+        ],
+        "near_misses": [
+          "宿題ができた。",
+          "料理ができる人はすごいです。",
+          "大事なことがあります。"
+        ]
+      }
+    },
+    {
+      "id": "eru-rareru-potential",
+      "pattern": "〜える / 〜られる（potential）",
+      "wikibooks": "N4",
+      "not_live": "Sudachi gives godan potential verbs as their own dictionary words (読める, 書ける) with no potential marker, and ichidan potential られる is the same token as the passive and honorific られる, so a rule can't tell the potential from other uses or from ordinary verbs."
+    },
+    {
+      "id": "reru-rareru-passive",
+      "pattern": "〜れる / 〜られる（passive）",
+      "wikibooks": "N4",
+      "not_live": "The passive れる/られる is the same 助動詞 token as the potential (食べられる) and honorific (先生が来られる) uses, so a rule can't keep those near misses out."
+    },
+    {
+      "id": "seru-saseru",
+      "pattern": "〜せる / 〜させる",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          ":動詞;未然形 せる|させる:助動詞",
+          ":動詞;連用形 させる:助動詞"
+        ],
+        "derived_from": "jplens:causative",
+        "should_match": [
+          "子供に野菜を食べさせる。",
+          "息子を塾に行かせた。",
+          "先生は学生に作文を書かせました。",
+          "母は弟に部屋を掃除させた。"
+        ],
+        "near_misses": [
+          "友達に旅行の写真を見せた。",
+          "お客さんを待たないで、先に始めましょう。",
+          "この服は私に似合いません。"
+        ]
+      }
+    },
+    {
+      "id": "you-to-omou",
+      "pattern": "〜(よ)うと思う",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          ":動詞;意志推量形 と:格助詞 思う|思える:動詞"
+        ],
+        "derived_from": "jplens:volitional_omou",
+        "should_match": [
+          "来年、日本へ行こうと思う。",
+          "今日は早く寝ようと思います。",
+          "新しいパソコンを買おうと思っています。"
+        ],
+        "near_misses": [
+          "明日は雨が降ると思う。",
+          "彼はもう帰ったと思います。",
+          "一緒に行こう。"
+        ]
+      }
+    },
+    {
+      "id": "nasai",
+      "pattern": "〜なさい",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          ":動詞;連用形 なさる|為さる:動詞;命令形"
+        ],
+        "derived_from": "jplens:nasai",
+        "should_match": [
+          "早く寝なさい。",
+          "ちゃんと野菜を食べなさい。",
+          "次の文を読みなさい。"
+        ],
+        "near_misses": [
+          "社長は毎朝散歩をなさいます。",
+          "おやすみなさい。",
+          "先生が説明なさいました。"
+        ]
+      }
+    },
+    {
+      "id": "ba",
+      "pattern": "〜ば",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          ":動詞;仮定形 ば:接続助詞",
+          ":形容詞;仮定形 ば:接続助詞",
+          ":助動詞;仮定形 ば:接続助詞"
+        ],
+        "derived_from": "jplens:ba",
+        "should_match": [
+          "急げば間に合う。",
+          "安ければ買います。",
+          "雨が降らなければ、海へ行きます。",
+          "あの人に聞けばわかるよ。"
+        ],
+        "near_misses": [
+          "駅のそばに本屋があります。",
+          "この言葉の意味がわかりません。",
+          "名前を呼ばれました。"
+        ]
+      }
+    },
+    {
+      "id": "tara",
+      "pattern": "〜たら",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          "た:助動詞;仮定形"
+        ],
+        "derived_from": "jplens:tara",
+        "should_match": [
+          "駅に着いたら電話してください。",
+          "雨が降ったら、家にいます。",
+          "その本を読んだら貸してね。",
+          "暇だったら、一緒に行こう。"
+        ],
+        "near_misses": [
+          "日本へ行くなら、春がいいよ。",
+          "昨日、友達と映画を見た。",
+          "たらこが好きです。"
+        ]
+      }
+    },
+    {
+      "id": "nara",
+      "pattern": "〜なら",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          "=なら:助動詞"
+        ],
+        "derived_from": "jplens:nara",
+        "should_match": [
+          "日本へ行くなら、春がいいよ。",
+          "お酒なら、この店が安いです。",
+          "暇なら、手伝ってください。"
+        ],
+        "near_misses": [
+          "駅に着いたら電話してください。",
+          "明日までに宿題を出さなければならない。",
+          "ならべてください。"
+        ]
+      }
+    },
+    {
+      "id": "to",
+      "pattern": "〜と（conditional）",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          ":動詞;終止形|:助動詞;終止形|:形容詞;終止形 と:接続助詞"
+        ],
+        "derived_from": "jplens:to_cond",
+        "should_match": [
+          "このボタンを押すと、水が出ます。",
+          "春になると、花が咲く。",
+          "暗いと、何も見えない。",
+          "雨だと、試合はありません。"
+        ],
+        "near_misses": [
+          "友達と公園へ行きました。",
+          "明日は晴れると思います。",
+          "犬と猫が好きです。"
+        ]
+      }
+    },
+    {
+      "id": "te-mo-de-mo",
+      "pattern": "〜ても / 〜でも",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          "て|で:接続助詞 も:係助詞 !いい|よい|良い|かまう|構う",
+          "ても|でも:接続助詞",
+          "だ:助動詞;連用形 も:係助詞"
+        ],
+        "derived_from": "jplens:temo",
+        "should_match": [
+          "雨が降っても行きます。",
+          "高くても買います。",
+          "いくら読んでもわかりません。",
+          "静かでも、眠れなかった。"
+        ],
+        "near_misses": [
+          "でも、明日は行けません。",
+          "ここに座ってもいいですか。",
+          "私も行きます。"
+        ]
+      }
+    },
+    {
+      "id": "noni-although",
+      "pattern": "〜のに（although）",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          "た|だ|ない:助動詞 の:準体助詞 に:格助詞",
+          ":形容詞 の:準体助詞 に:格助詞",
+          "な:助動詞 の:準体助詞 に:格助詞",
+          "いる|居る:動詞 の:準体助詞 に:格助詞",
+          "のに:接続助詞"
+        ],
+        "derived_from": "jplens:noni",
+        "should_match": [
+          "雨なのに出かけた。",
+          "たくさん勉強したのに、試験に落ちました。",
+          "まだ食べていないのに、皿を下げられた。",
+          "高いのに、全然おいしくない。"
+        ],
+        "near_misses": [
+          "駅へ行くのに、バスを使います。",
+          "この箱は本を入れるのにちょうどいい。",
+          "私の家に来てください。"
+        ]
+      }
+    },
+    {
+      "id": "node",
+      "pattern": "〜ので",
+      "wikibooks": "N5",
+      "rule": {
+        "sequences": [
+          "ので:接続助詞",
+          "の|ん:準体助詞 で:助動詞"
+        ],
+        "derived_from": "jplens:node",
+        "should_match": [
+          "頭が痛いので、休みます。",
+          "雨なので、家にいます。",
+          "時間がなかったので、タクシーに乗りました。",
+          "明日は早いんで、もう寝ます。"
+        ],
+        "near_misses": [
+          "これは私のです。",
+          "どうして来なかったのですか。",
+          "学校の前で待っています。"
+        ]
+      }
+    },
+    {
+      "id": "shi",
+      "pattern": "〜し",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          "し:接続助詞"
+        ],
+        "derived_from": "jplens:shi",
+        "should_match": [
+          "この店は安いし、おいしい。",
+          "雨も降っているし、今日は家にいます。",
+          "部屋は広いし、駅から近いし、とてもいい。",
+          "彼は親切だし、おもしろい。"
+        ],
+        "near_misses": [
+          "毎日、日本語を勉強します。",
+          "しかし、それは難しい。",
+          "少し休みましょう。"
+        ]
+      }
+    },
+    {
+      "id": "tame-ni",
+      "pattern": "〜ために",
+      "wikibooks": "N3",
+      "rule": {
+        "sequences": [
+          "ため|為:名詞 に|の !なる|成る",
+          "の:格助詞 ため|為:名詞 $"
+        ],
+        "derived_from": "jplens:tame",
+        "should_match": [
+          "家を買うためにお金をためている。",
+          "健康のために、毎日歩きます。",
+          "事故のため、電車が止まりました。",
+          "日本語を勉強するための本を買った。"
+        ],
+        "near_misses": [
+          "この本はとてもためになる。",
+          "毎月、少しずつお金をためます。"
+        ]
+      }
+    },
+    {
+      "id": "you-ni-suru",
+      "pattern": "〜ようにする",
+      "wikibooks": "N3",
+      "rule": {
+        "sequences": [
+          "よう|様:形状詞 に する|為る"
+        ],
+        "derived_from": "jplens:youni_suru",
+        "should_match": [
+          "毎日運動するようにしている。",
+          "甘いものは食べないようにします。",
+          "遅れないようにしてください。"
+        ],
+        "near_misses": [
+          "日本語が話せるようになった。",
+          "忘れないようにメモします。",
+          "母は子供のようにはしゃいでいた。"
+        ]
+      }
+    },
+    {
+      "id": "you-ni-naru",
+      "pattern": "〜ようになる",
+      "wikibooks": "N3",
+      "rule": {
+        "sequences": [
+          "よう|様:形状詞 に なる|成る"
+        ],
+        "derived_from": "jplens:youni_naru",
+        "should_match": [
+          "泳げるようになった。",
+          "最近、野菜を食べるようになりました。",
+          "漢字が読めるようになりたい。"
+        ],
+        "near_misses": [
+          "毎日運動するようにしている。",
+          "忘れないようにメモします。",
+          "母に早く帰るように言われた。"
+        ]
+      }
+    },
+    {
+      "id": "te-hoshii",
+      "pattern": "〜てほしい",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          "て|で:接続助詞 ほしい|欲しい:形容詞"
+        ],
+        "derived_from": "jplens:tehoshii",
+        "should_match": [
+          "もっと話してほしい。",
+          "誰にも言わないでほしいです。",
+          "母に早く帰ってきてほしかった。",
+          "ここでたばこを吸ってほしくない。"
+        ],
+        "near_misses": [
+          "新しい車がほしい。",
+          "誕生日に時計がほしいです。"
+        ]
+      }
+    },
+    {
+      "id": "kamo-shirenai",
+      "pattern": "〜かもしれない",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          "か も しれる|知れる",
+          "か:副助詞 も:係助詞 $"
+        ],
+        "derived_from": "jplens:kamoshirenai",
+        "should_match": [
+          "明日は雪かもしれない。",
+          "彼はもう帰ったかもしれません。",
+          "この店のほうが安いかも。",
+          "電車が遅れるかもしれないね。"
+        ],
+        "near_misses": [
+          "誰も来なかった。",
+          "肉も魚も食べます。",
+          "そのことは知らなかった。"
+        ]
+      }
+    },
+    {
+      "id": "hazu-da",
+      "pattern": "〜はずだ",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          "はず|筈:名詞"
+        ],
+        "derived_from": "jplens:hazu",
+        "should_match": [
+          "彼はもう着いているはずだ。",
+          "あの店は今日休みのはずです。",
+          "この時間なら、まだ電車があるはずです。",
+          "そんなはずはない。"
+        ],
+        "near_misses": [
+          "人前で話すのは恥ずかしい。",
+          "眼鏡を外してください。"
+        ]
+      }
+    },
+    {
+      "id": "n-desu-no-desu",
+      "pattern": "〜んです / 〜のです",
+      "wikibooks": "N5",
+      "rule": {
+        "sequences": [
+          "の|ん:準体助詞 だ;終止形|です|でしょう|だろう|だっ|でし"
+        ],
+        "derived_from": "jplens:noda",
+        "should_match": [
+          "実は明日休みなんです。",
+          "どうして来なかったのですか。",
+          "頭が痛いんだ。",
+          "昨日、何をしたんですか。"
+        ],
+        "near_misses": [
+          "これは私のです。",
+          "雨なので、家にいます。",
+          "それは先生の本です。"
+        ]
+      }
+    },
+    {
+      "id": "ka-dou-ka",
+      "pattern": "〜かどうか",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          "か どう か"
+        ],
+        "derived_from": "jplens:kadouka",
+        "should_match": [
+          "行けるかどうかわからない。",
+          "この答えが正しいかどうか、先生に聞きます。",
+          "彼が来るかどうか知っていますか。"
+        ],
+        "near_misses": [
+          "日本の生活はどうですか。",
+          "旅行はどうでしたか。"
+        ]
+      }
+    },
+    {
+      "id": "yasui-nikui",
+      "pattern": "〜やすい / 〜にくい",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          ":動詞;連用形 やすい|易い|にくい|づらい|辛い:接尾辞"
+        ],
+        "derived_from": "jplens:yasui_nikui",
+        "should_match": [
+          "この本は読みやすい。",
+          "わかりにくい説明だ。",
+          "このペンは書きやすいです。",
+          "この靴は歩きにくかった。"
+        ],
+        "near_misses": [
+          "この店の野菜は安い。",
+          "今日は暑くて、肉が食べたくない。"
+        ]
+      }
+    },
+    {
+      "id": "hou-ga-ii",
+      "pattern": "〜ほうがいい",
+      "wikibooks": "N5",
+      "rule": {
+        "sequences": [
+          ":助動詞 ほう|方 が いい|よい|良い"
+        ],
+        "derived_from": "jplens:hougaii",
+        "should_match": [
+          "早く寝たほうがいいよ。",
+          "あまりお酒を飲まないほうがいいです。",
+          "医者に行ったほうがよかった。"
+        ],
+        "near_misses": [
+          "私はこちらの方がいいです。",
+          "コーヒーより紅茶のほうが好きです。"
+        ]
+      }
+    },
+    {
+      "id": "nai-to-ikenai-nakucha",
+      "pattern": "〜ないといけない / 〜なくちゃ",
+      "wikibooks": "N5",
+      "rule": {
+        "sequences": [
+          "ない:助動詞 と:接続助詞 いける|行く|だめ|駄目",
+          "ない:助動詞;連用形 ちゃ:接続助詞"
+        ],
+        "derived_from": "jplens:nakereba",
+        "should_match": [
+          "明日までに宿題を出さないといけない。",
+          "もう帰らないといけません。",
+          "そろそろ行かなくちゃ。",
+          "薬を飲まなくちゃいけない。"
+        ],
+        "near_misses": [
+          "早くしないと、遅れますよ。",
+          "彼は来ないと思う。",
+          "もう行かなきゃ。"
+        ]
+      }
+    },
+    {
+      "id": "naide",
+      "pattern": "〜ないで",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          "ない:助動詞 で:接続助詞 !ください|下さい|くださる|下さる|ほしい|欲しい"
+        ],
+        "derived_from": "jplens:naide",
+        "should_match": [
+          "朝ご飯を食べないで学校へ行った。",
+          "傘を持たないで出かけました。",
+          "何も言わないで帰ってしまった。"
+        ],
+        "near_misses": [
+          "ここでたばこを吸わないでください。",
+          "誰にも言わないでほしいです。",
+          "朝ご飯を食べなくて、おなかがすいた。"
+        ]
+      }
+    },
+    {
+      "id": "shika-nai",
+      "pattern": "〜しか〜ない",
+      "wikibooks": "N4",
+      "rule": {
+        "sequences": [
+          "しか:副助詞 ない|無い:形容詞|ない|ぬ|ず:助動詞",
+          "しか:副助詞 * ない|無い:形容詞|ない|ぬ|ず:助動詞",
+          "しか:副助詞 * * ない|無い:形容詞|ない|ぬ|ず:助動詞",
+          "しか:副助詞 * * * ない|無い:形容詞|ない|ぬ|ず:助動詞",
+          "しか:副助詞 * * * * ない|無い:形容詞|ない|ぬ|ず:助動詞",
+          "しか:副助詞 * * * * * ない|無い:形容詞|ない|ぬ|ず:助動詞",
+          "しか:副助詞 * * * * * * ない|無い:形容詞|ない|ぬ|ず:助動詞"
+        ],
+        "derived_from": "jplens:shika",
+        "should_match": [
+          "百円しかない。",
+          "朝はコーヒーしか飲みません。",
+          "日本語は少ししか話せなかった。",
+          "水しか飲まずに寝た。",
+          "行くしかない。"
+        ],
+        "near_misses": [
+          "しかし、それは難しい。",
+          "朝はコーヒーしか飲みます。",
+          "りんごしか買いましたが、高くなかった。",
+          "先生に叱られた。",
+          "山の中で鹿を見ました。"
+        ]
+      }
+    }
+  ]
+}

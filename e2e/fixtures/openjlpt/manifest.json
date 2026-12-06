@@ -1,0 +1,16 @@
+{
+  "source": "https://github.com/evanclan/OpenJLPT",
+  "commit": "e2e-fixture (subset of bf4e1eecd5d11406aaecdee910464507aef7fcdc)",
+  "fetchedAt": null,
+  "licence": "CC BY-SA 4.0",
+  "files": {
+    "grammar/n5.json": "8a5468a53fe95c822efacc4ee11812d7ae83f2149f71621ec21c834beca35045",
+    "vocab/n5.json": "f378e7a06c1d022c65aaa98415e4fd5761c53066b368b05fd3f2faf0c1e5697f",
+    "grammar/n4.json": "ab36cf6a752fc49697933095a1dd233551f48b3b07e3a1ec05f4e60d3af38bad",
+    "vocab/n4.json": "7be0ad8523e9c682b38b6f0fa522d5801fd91f661db74aedbddb6a3aef4ab66e",
+    "grammar/n3.json": "919427bf2581692cbde40613d171bdf85207abc4453c9ef95b74cef21f0bbadb",
+    "vocab/n3.json": "d3f7ec249cdc2db2292f59c12b66126547fd798ee39467aaaa1d5af5b07e4d3c",
+    "kanji/n5.json": "1fd80d72e111ec0a18dca5b90898fc4ebff70bdea6da31c4939308ccf76f97b7",
+    "kanji/n3.json": "5e2ebde4538b5b90ef9564de854c5ec415561ef0bbb7948be01768fde1bafdf5"
+  }
+}

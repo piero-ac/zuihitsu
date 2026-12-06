@@ -1,0 +1,10 @@
+packages:
+  - web
+  - e2e
+
+onlyBuiltDependencies:
+  - esbuild
+
+ignoredBuiltDependencies:
+  - sharp
+  - unrs-resolver
