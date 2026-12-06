@@ -9,6 +9,9 @@ TABERU = VocabItem(id="taberu", word="食べる", reading="たべる")
 SHUKUDAI = VocabItem(id="shukudai", word="宿題", reading="しゅくだい")
 KAISHA = VocabItem(id="kaisha", word="会社", reading="かいしゃ")
 KAU = VocabItem(id="kau", word="買う", reading="かう")
+TAKAI = VocabItem(id="takai", word="高い", reading="たかい")
+OKASHI = VocabItem(id="okashi", word="お菓子", reading="おかし")
+ISHA = VocabItem(id="isha", word="医者", reading="いしゃ")
 ASATTE = VocabItem(id="asatte", word="あさって", reading="あさって", other_forms=("明後日",))
 
 
@@ -37,7 +40,8 @@ def test_does_not_detect_an_absent_item():
         ("たべなかった。", TABERU),
         # All-hiragana text that Sudachi segments badly (しゅく+だい, か+いしゃ).
         ("きのうはしゅくだいをしました。", SHUKUDAI),
-        ("ちちはかいしゃにいきます。", KAISHA),
+        ("ちちはかいしゃにいきます。", KAISHA),  # ちち|はか|いしゃ: starts inside the token before
+        ("まいにちかいしゃへいきます。", KAISHA),  # まいにち|か|いしゃ
         ("ほんをかいました。", KAU),
     ],
 )
@@ -55,10 +59,21 @@ def test_detects_an_item_by_another_of_its_spellings():
         ("この本はたかいです。", KAU),  # たかい, not かう
         ("ペンをつかう。", KAU),  # かう inside つかう
         ("はいしゃにいきました。", KAISHA),  # はいしゃ (dentist)
+        ("きょうはあたたかいです。", TAKAI),  # たかい inside the one word あたたかい
+        ("それはおかしいです。", OKASHI),  # おかし inside the one word おかしい
     ],
 )
 def test_does_not_detect_a_reading_inside_another_word(text, item):
     assert not detected(text, item)
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="Sudachi itself segments かいしゃ as か|いしゃ (医者), so the token match fires. "
+    "Fixing it needs a kana-word lexicon; the LLM verdict keeps it from being Satisfied.",
+)
+def test_does_not_detect_a_word_that_sudachi_splits_out_of_a_longer_kana_word():
+    assert not detected("まいにちかいしゃへいきます。", ISHA)
 
 
 def test_reports_only_the_items_present():
