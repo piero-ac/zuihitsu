@@ -119,5 +119,9 @@ function PromptUnavailable() {
   );
 }
 
+// Submit (a Server Action on this page) waits for grading: up to two LLM calls of 120 s each
+// (one retry), about 4 minutes, and the grading client gives up at 300 s. See docs/deploy.md.
+export const maxDuration = 300;
+
 // Auth-gated: redirects depend on the session, so there is no static shell.
 export const instant = false;
