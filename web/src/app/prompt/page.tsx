@@ -2,8 +2,9 @@ import Link from "next/link";
 import { requireLearnerWithLevel } from "@/lib/auth";
 import { now } from "@/lib/clock";
 import { gradingAllowance, limitReachedMessage } from "@/lib/daily-limit";
-import { currentDraft } from "@/lib/drafts";
-import { learnerChoosesPoliteness } from "@/lib/prompt";
+import { currentDraft, type Draft } from "@/lib/drafts";
+import { GradingServiceUnavailable } from "@/lib/grading";
+import { learnerChoosesPoliteness, politenessLevelOf } from "@/lib/prompt";
 import { SignOutButton } from "../sign-out-button";
 import { EssayEditor } from "./essay-editor";
 import { PolitenessChoice, SwapButton } from "./prompt-controls";
@@ -11,9 +12,15 @@ import { PolitenessChoice, SwapButton } from "./prompt-controls";
 export default async function PromptPage() {
   const learner = await requireLearnerWithLevel();
   const at = await now();
-  const draft = await currentDraft(learner.id, learner.learnerLevel, at);
+  let draft: Draft;
+  try {
+    draft = await currentDraft(learner.id, learner.learnerLevel, at);
+  } catch (err) {
+    if (err instanceof GradingServiceUnavailable) return <PromptUnavailable />;
+    throw err;
+  }
   const { prompt } = draft;
-  const politenessLevel = prompt.politenessLevel ?? "polite";
+  const politenessLevel = politenessLevelOf(prompt);
   const grammarPoints = prompt.targetItems.filter((i) => i.kind === "grammar");
   const vocabItems = prompt.targetItems.filter((i) => i.kind === "vocab");
   const allowance = await gradingAllowance(learner.id, at);
@@ -88,6 +95,25 @@ export default async function PromptPage() {
           limitMessage={limitMessage}
         />
       </div>
+      <SignOutButton />
+    </>
+  );
+}
+
+/** No Draft and no Prompt could be made: the grading service, which says which Grammar Points can be offered, is unreachable. */
+function PromptUnavailable() {
+  return (
+    <>
+      <h1>Your Prompt</h1>
+      <p role="alert" className="warning">
+        We couldn&apos;t prepare your Prompt. Please try again in a moment.
+      </p>
+      <p>
+        <a href="/prompt">Try again</a>
+      </p>
+      <nav aria-label="Learner">
+        <Link href="/essays">Your Essays</Link> · <Link href="/account">Account</Link>
+      </nav>
       <SignOutButton />
     </>
   );

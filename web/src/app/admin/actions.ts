@@ -2,12 +2,13 @@
 
 import { refresh } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
+import { now } from "@/lib/clock";
 import { setDailyGradingLimit } from "@/lib/daily-limit";
 import { markReportReviewed } from "@/lib/reports";
 
 export async function markReportReviewedAction(reportId: unknown): Promise<void> {
   await requireAdmin();
-  if (typeof reportId === "string") await markReportReviewed(reportId);
+  if (typeof reportId === "string") await markReportReviewed(reportId, await now());
   refresh();
 }
 

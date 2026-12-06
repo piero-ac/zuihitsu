@@ -1,5 +1,6 @@
 import { LEARNER_LEVELS, type LearnerLevel } from "./learner-level";
-import type { TargetItemState } from "./grading";
+import type { TargetItem, TargetItemState } from "./target-item";
+import { DAY_MS } from "./time";
 
 /**
  * Prompt proposal (spec, "Prompt proposal"): which Target Items a new Prompt asks for, and
@@ -14,7 +15,7 @@ import type { TargetItemState } from "./grading";
  */
 
 /** A Target Item that may be proposed. */
-export type Candidate = { id: string; kind: "grammar" | "vocab"; level: LearnerLevel };
+export type Candidate = { id: string; kind: TargetItem["kind"]; level: LearnerLevel };
 
 /** One Target Item's state in one graded Essay. */
 export type HistoryEntry = { itemId: string; state: TargetItemState; gradedAt: Date };
@@ -52,7 +53,7 @@ export function levelBelow(level: LearnerLevel): LearnerLevel | null {
 }
 
 function rank(input: ProposalInput): { ranked: Ranked[]; leftOut: Ranked[] } {
-  const recentFrom = input.now.getTime() - RECENT_DAYS * 24 * 60 * 60 * 1000;
+  const recentFrom = input.now.getTime() - RECENT_DAYS * DAY_MS;
   const byItem = new Map<string, HistoryEntry[]>();
   for (const entry of input.history) {
     const list = byItem.get(entry.itemId) ?? [];
@@ -118,15 +119,24 @@ export function proposeTargetItems(input: ProposalInput): Proposal {
  * The item to swap in for `swapOut`: the best-ranked item of the same kind and level that isn't
  * in the Prompt (`current`) and wasn't Satisfied several times recently. Items in `skip` (already
  * swapped out of this Prompt) come only once nothing else is left. Null if the pool has nothing else.
+ * An item that is no longer a candidate (retired, or a Grammar Point no longer live) is swapped
+ * for one of `swapOutKind` at the Learner Level, or the level below if none is left.
  */
 export function proposeSwap(
-  input: ProposalInput & { current: string[]; swapOut: string; skip: string[] },
+  input: ProposalInput & { current: string[]; swapOut: string; swapOutKind?: Candidate["kind"]; skip: string[] },
 ): string | null {
+  const ranked = rank(input).ranked.filter((c) => !input.current.includes(c.id));
   const out = input.candidates.find((c) => c.id === input.swapOut);
-  if (!out) return null;
-  const pool = rank(input).ranked.filter(
-    (c) => c.kind === out.kind && c.level === out.level && !input.current.includes(c.id),
-  );
+  let pool: Ranked[];
+  if (out) {
+    pool = ranked.filter((c) => c.kind === out.kind && c.level === out.level);
+  } else if (input.swapOutKind) {
+    const ofKind = ranked.filter((c) => c.kind === input.swapOutKind);
+    const atLevel = ofKind.filter((c) => c.level === input.learnerLevel);
+    pool = atLevel.length > 0 ? atLevel : ofKind;
+  } else {
+    return null;
+  }
   const next = pool.find((c) => !input.skip.includes(c.id)) ?? pool[0];
   return next?.id ?? null;
 }

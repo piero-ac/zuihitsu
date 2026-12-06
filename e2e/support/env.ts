@@ -50,6 +50,8 @@ export const testEnv = {
     GOOGLE_CLIENT_SECRET: "e2e-google-client-secret",
     // Lets tests set "now" per browser with a cookie (support/clock.ts).
     ZUIHITSU_TEST_CLOCK: "1",
+    // Lets tests fake grading service faults per browser (support/grading-fault.ts).
+    ZUIHITSU_TEST_HOOKS: "1",
     // Who can reach /admin (comma-separated, case-insensitive).
     ADMIN_EMAILS: adminEmails,
   },

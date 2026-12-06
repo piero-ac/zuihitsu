@@ -1,6 +1,7 @@
 import { pool } from "./db";
 import type { Annotation } from "./grading";
 import type { LearnerLevel } from "./learner-level";
+import { isUuid } from "./uuid";
 
 /**
  * Reports: a Learner's flag that an Annotation may be wrong, with an optional
@@ -8,22 +9,27 @@ import type { LearnerLevel } from "./learner-level";
  * only read back by the admin page.
  */
 
-const UUID = /^[0-9a-f-]{36}$/i;
 const MAX_COMMENT_LENGTH = 2000;
 
 /**
  * Reports one of the Learner's own Annotations. Reporting it again does nothing.
  * Returns false if the Annotation doesn't exist or isn't on the Learner's Essay.
  */
-export async function reportAnnotation(learnerId: string, annotationId: string, comment: string): Promise<boolean> {
-  if (!UUID.test(annotationId)) return false;
+export async function reportAnnotation(
+  learnerId: string,
+  annotationId: string,
+  comment: string,
+  /** From the app clock (`now()`). */
+  reportedAt: Date,
+): Promise<boolean> {
+  if (!isUuid(annotationId)) return false;
   const trimmed = comment.trim().slice(0, MAX_COMMENT_LENGTH);
   const { rowCount } = await pool.query(
-    `INSERT INTO report (annotation_id, comment)
-     SELECT a.id, $3 FROM annotation a JOIN essay e ON e.id = a.essay_id
+    `INSERT INTO report (annotation_id, comment, reported_at)
+     SELECT a.id, $3, $4 FROM annotation a JOIN essay e ON e.id = a.essay_id
       WHERE a.id = $1 AND e.learner_id = $2
      ON CONFLICT (annotation_id) DO NOTHING`,
-    [annotationId, learnerId, trimmed === "" ? null : trimmed],
+    [annotationId, learnerId, trimmed === "" ? null : trimmed, reportedAt],
   );
   if (rowCount) return true;
   const { rows } = await pool.query(
@@ -83,7 +89,8 @@ export async function listReports(): Promise<ReportForAdmin[]> {
   });
 }
 
-export async function markReportReviewed(reportId: string): Promise<void> {
-  if (!UUID.test(reportId)) return;
-  await pool.query("UPDATE report SET reviewed_at = now() WHERE id = $1 AND reviewed_at IS NULL", [reportId]);
+/** `reviewedAt` comes from the app clock (`now()`). */
+export async function markReportReviewed(reportId: string, reviewedAt: Date): Promise<void> {
+  if (!isUuid(reportId)) return;
+  await pool.query("UPDATE report SET reviewed_at = $2 WHERE id = $1 AND reviewed_at IS NULL", [reportId, reviewedAt]);
 }

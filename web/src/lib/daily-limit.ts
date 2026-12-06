@@ -1,10 +1,12 @@
 import type { PoolClient } from "pg";
 import { pool } from "./db";
+import { DAY_MS } from "./time";
 
 /**
  * The daily grading limit: each Learner can have this many Essays graded per
  * UTC day. The value is stored configuration (`app_config.daily_grading_limit`,
- * default 5). Only successful gradings count (`grading_usage`).
+ * default 5). Only successful gradings count (`grading_usage`); a Submit
+ * reserves one while its grading runs.
  */
 
 const DEFAULT_DAILY_LIMIT = 5;
@@ -34,28 +36,77 @@ export async function setDailyGradingLimit(limit: number): Promise<void> {
   );
 }
 
-function utcDayStart(at: Date): Date {
-  return new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate()));
+function utcDay(at: Date): { dayStart: Date; resetsAt: Date } {
+  const dayStart = new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate()));
+  return { dayStart, resetsAt: new Date(dayStart.getTime() + DAY_MS) };
+}
+
+/**
+ * How long a reservation counts while its grading runs. A grading takes at most about 5 minutes
+ * (two LLM calls), so only a reservation left behind by a crash outlives this.
+ */
+const RESERVATION_MS = 15 * 60_000;
+
+/** Gradings used today: successful ones, plus reservations of gradings still running. */
+async function usedToday(db: Pick<PoolClient, "query">, learnerId: string, now: Date): Promise<number> {
+  const { dayStart, resetsAt } = utcDay(now);
+  const { rows } = await db.query<{ used: number }>(
+    `SELECT count(*)::int AS used FROM grading_usage
+      WHERE learner_id = $1 AND graded_at >= $2 AND graded_at < $3
+        AND (reserved_until IS NULL OR reserved_until > $4)`,
+    [learnerId, dayStart, resetsAt, now],
+  );
+  return rows[0].used;
 }
 
 export async function gradingAllowance(learnerId: string, now: Date): Promise<GradingAllowance> {
-  const dayStart = utcDayStart(now);
-  const resetsAt = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
-  const [limit, used] = await Promise.all([
-    dailyGradingLimit(),
-    pool
-      .query<{ used: number }>(
-        "SELECT count(*)::int AS used FROM grading_usage WHERE learner_id = $1 AND graded_at >= $2 AND graded_at < $3",
-        [learnerId, dayStart, resetsAt],
-      )
-      .then((r) => r.rows[0].used),
-  ]);
-  return { limit, left: Math.max(0, limit - used), resetsAt };
+  const [limit, used] = await Promise.all([dailyGradingLimit(), usedToday(pool, learnerId, now)]);
+  return { limit, left: Math.max(0, limit - used), resetsAt: utcDay(now).resetsAt };
 }
 
-/** Counts one successful grading. Call inside the transaction that saves the Grade. */
-export async function recordGrading(client: PoolClient, learnerId: string, gradedAt: Date): Promise<void> {
-  await client.query("INSERT INTO grading_usage (learner_id, graded_at) VALUES ($1, $2)", [learnerId, gradedAt]);
+export type GradingReservation = { ok: true; id: string } | { ok: false; allowance: GradingAllowance };
+
+/**
+ * Takes one of today's gradings for a Submit before the grading service is called, or reports
+ * that the limit is reached. Atomic per Learner (an advisory lock), so racing Submits can't both
+ * take the last one. Follow it with `recordGrading` (Grade saved) or `releaseGrading` (failed).
+ */
+export async function reserveGrading(learnerId: string, now: Date): Promise<GradingReservation> {
+  const limit = await dailyGradingLimit();
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock(hashtextextended('grading_usage:' || $1, 0))", [learnerId]);
+    const used = await usedToday(client, learnerId, now);
+    if (used >= limit) {
+      await client.query("ROLLBACK");
+      return { ok: false, allowance: { limit, left: 0, resetsAt: utcDay(now).resetsAt } };
+    }
+    const { rows } = await client.query<{ id: string }>(
+      "INSERT INTO grading_usage (learner_id, graded_at, reserved_until) VALUES ($1, $2, $3) RETURNING id::text",
+      [learnerId, now, new Date(now.getTime() + RESERVATION_MS)],
+    );
+    await client.query("COMMIT");
+    return { ok: true, id: rows[0].id };
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+/** A failed grading gives its reservation back: only successful gradings count. */
+export async function releaseGrading(reservationId: string): Promise<void> {
+  await pool.query("DELETE FROM grading_usage WHERE id = $1 AND reserved_until IS NOT NULL", [reservationId]);
+}
+
+/** Counts the reserved grading as used. Call inside the transaction that saves the Grade. */
+export async function recordGrading(client: PoolClient, reservationId: string, gradedAt: Date): Promise<void> {
+  await client.query("UPDATE grading_usage SET graded_at = $2, reserved_until = NULL WHERE id = $1", [
+    reservationId,
+    gradedAt,
+  ]);
 }
 
 /** "You've used all 5 gradings for today. Grading is available again at 00:00 UTC, in 3 hours." */

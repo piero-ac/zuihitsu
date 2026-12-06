@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireLearner } from "@/lib/auth";
+import { now } from "@/lib/clock";
 import { deleteEssay } from "@/lib/essays";
 import { reportAnnotation } from "@/lib/reports";
 
@@ -20,6 +21,6 @@ export async function deleteEssayAction(essayId: unknown): Promise<void> {
 export async function reportAnnotationAction(annotationId: unknown, comment: unknown): Promise<void> {
   const learner = await requireLearner();
   if (typeof annotationId !== "string") return;
-  await reportAnnotation(learner.id, annotationId, typeof comment === "string" ? comment : "");
+  await reportAnnotation(learner.id, annotationId, typeof comment === "string" ? comment : "", await now());
   refresh();
 }

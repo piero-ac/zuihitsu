@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { setClock } from "../support/clock";
 import { signInByMagicLink, signInWithLevel } from "../support/learner";
 
 // The N5 Prompt from the seeded snapshot: 旅行, 食べる, 写真, 友達 and 〜ている, 〜てから, 〜たことがある; 100字 to 300字.
@@ -52,6 +53,14 @@ test("the history lists past Essays newest first, with date and Complete status"
   await expect(entries.nth(1)).toContainText("きょねんの夏、友達と");
   await expect(entries.nth(1)).toContainText(today());
   await expect(entries.nth(1).getByText("Not Complete", { exact: true })).toBeVisible();
+});
+
+test("an Essay is dated by the app's clock", async ({ page }) => {
+  await setClock(page, "2031-03-10T12:00:00Z");
+  await signInWithLevel(page, "N5");
+  await submitEssay(page, KYOTO_ESSAY);
+  await openHistory(page);
+  await expect(historyEntries(page).first()).toContainText("10 March 2031");
 });
 
 test("opening a past Essay shows its text and Grade, read-only", async ({ page }) => {

@@ -2,11 +2,12 @@
 // which candidates are proposed, in what order, and what a swap draws from.
 import { describe, expect, test } from "vitest";
 import { proposeSwap, proposeTargetItems, type Candidate, type HistoryEntry } from "./prompt-proposal";
+import { DAY_MS } from "./time";
 
 const NOW = new Date("2031-03-10T12:00:00Z");
 
 function daysAgo(days: number): Date {
-  return new Date(NOW.getTime() - days * 24 * 60 * 60 * 1000);
+  return new Date(NOW.getTime() - days * DAY_MS);
 }
 
 function vocab(id: string, level: Candidate["level"]): Candidate {
@@ -170,6 +171,21 @@ describe("proposeSwap", () => {
 
   test("when every other item is skipped, the skipped ones come round again", () => {
     expect(swap(CURRENT, "b1", [], ["b2", "b3"])).toBe("b2");
+  });
+
+  describe("an item no longer offered (e.g. its Grammar Point is no longer live)", () => {
+    function swapGone(candidates: Candidate[], current: string[], swapOut: string) {
+      return proposeSwap({ learnerLevel: "N4", candidates, history: [], now: NOW, current, swapOut, swapOutKind: "grammar", skip: [] });
+    }
+
+    test("is swapped for one of the same kind at the Learner Level", () => {
+      expect(swapGone(N4_CANDIDATES.filter((c) => c.id !== "g2"), CURRENT, "g2")).toBe("g4");
+    });
+
+    test("is swapped for one from the level below when the Learner Level has none left", () => {
+      const candidates = N4_CANDIDATES.filter((c) => !["g2", "g4", "g5"].includes(c.id));
+      expect(swapGone(candidates, CURRENT, "g2")).toBe("bg1");
+    });
   });
 
   test("returns null when the pool has nothing else", () => {

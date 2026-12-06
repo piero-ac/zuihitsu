@@ -1,9 +1,9 @@
 import type { LearnerLevel } from "./learner-level";
-import type { Prompt, TargetItem } from "./prompt";
+import { politenessLevelOf, type Prompt } from "./prompt";
+import type { TargetItem, TargetItemState } from "./target-item";
+import { testGradingFault } from "./test-hooks";
 
 /** HTTP client for the grading service (ADR 0003). Contract: grading/zuihitsu_grading/app.py. */
-
-export type TargetItemState = "satisfied" | "attempted" | "missing";
 
 export type AnnotationCategory =
   | "particle"
@@ -36,7 +36,12 @@ export type GradeResult = {
 export type GradingOutcome =
   | { ok: true; grade: GradeResult }
   | { ok: false; error: "length_out_of_range"; reason: "too_short" | "too_long" }
+  /** The Prompt has a Grammar Point the grading service no longer has (e.g. its rule was dropped). */
+  | { ok: false; error: "unknown_grammar_point"; id: string }
   | { ok: false; error: "grading_failed" };
+
+/** The grading service couldn't be reached, or answered with an error. */
+export class GradingServiceUnavailable extends Error {}
 
 const GRADING_SERVICE_URL = process.env.GRADING_SERVICE_URL ?? "http://127.0.0.1:8100";
 /** Proves to the grading service that the caller is this web app. */
@@ -56,6 +61,11 @@ function toContract(item: TargetItem) {
 }
 
 export async function gradeEssay(essay: string, learnerLevel: LearnerLevel, prompt: Prompt): Promise<GradingOutcome> {
+  const fault = await testGradingFault();
+  if (fault?.kind === "unreachable") return { ok: false, error: "grading_failed" };
+  if (fault?.kind === "not_live" && prompt.targetItems.some((i) => i.id === fault.id)) {
+    return { ok: false, error: "unknown_grammar_point", id: fault.id };
+  }
   let res: Response;
   try {
     res = await fetch(`${GRADING_SERVICE_URL}/grade`, {
@@ -67,7 +77,7 @@ export async function gradeEssay(essay: string, learnerLevel: LearnerLevel, prom
         prompt: {
           minLength: prompt.minLength,
           maxLength: prompt.maxLength,
-          politenessLevel: prompt.politenessLevel ?? "polite",
+          politenessLevel: politenessLevelOf(prompt),
           targetItems: prompt.targetItems.map(toContract),
         },
       }),
@@ -82,6 +92,9 @@ export async function gradeEssay(essay: string, learnerLevel: LearnerLevel, prom
   if (res.status === 422 && body?.error === "length_out_of_range") {
     return { ok: false, error: "length_out_of_range", reason: body.reason };
   }
+  if (res.status === 422 && body?.error === "unknown_grammar_point" && typeof body.id === "string") {
+    return { ok: false, error: "unknown_grammar_point", id: body.id };
+  }
   return { ok: false, error: "grading_failed" };
 }
 
@@ -92,10 +105,17 @@ let liveGrammarPointsCache: { ids: string[]; fetchedAt: number } | null = null;
 /**
  * Ids of the Grammar Points the grading service can detect: those whose
  * Detection Rule passed all its test sentences (ADR 0002). Only these may be
- * offered in Prompts. Empty if the service can't be reached, so a Prompt then
- * has Vocab Items only.
+ * offered in Prompts. Throws `GradingServiceUnavailable` if the service can't be
+ * reached, so that no Prompt is made without its Grammar Points.
  */
 export async function liveGrammarPointIds(): Promise<string[]> {
+  const fault = await testGradingFault();
+  if (fault?.kind === "unreachable") throw new GradingServiceUnavailable("test fault: unreachable");
+  const ids = await fetchLiveGrammarPointIds();
+  return fault?.kind === "not_live" ? ids.filter((id) => id !== fault.id) : ids;
+}
+
+async function fetchLiveGrammarPointIds(): Promise<string[]> {
   if (liveGrammarPointsCache && Date.now() - liveGrammarPointsCache.fetchedAt < LIVE_GRAMMAR_POINTS_TTL_MS) {
     return liveGrammarPointsCache.ids;
   }
@@ -110,6 +130,6 @@ export async function liveGrammarPointIds(): Promise<string[]> {
     return liveGrammarPointsCache.ids;
   } catch (err) {
     console.error("couldn't fetch the live Grammar Points from the grading service:", err);
-    return [];
+    throw new GradingServiceUnavailable("couldn't fetch the live Grammar Points", { cause: err });
   }
 }

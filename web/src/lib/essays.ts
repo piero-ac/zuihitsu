@@ -3,6 +3,7 @@ import { pool } from "./db";
 import type { Annotation, GradeResult } from "./grading";
 import type { LearnerLevel } from "./learner-level";
 import type { Prompt } from "./prompt";
+import { isUuid } from "./uuid";
 
 /** A saved Annotation, with the stable id Reports point at, and whether the Learner Reported it. */
 export type StoredAnnotation = Annotation & { id: string; reported: boolean };
@@ -29,21 +30,26 @@ export async function saveGradedEssay(input: {
   prompt: Prompt;
   text: string;
   grade: GradeResult;
-  /** From the app clock (`now()`), so a controlled clock under E2E applies. */
+  /** Both from the app clock (`now()`), so a controlled clock under E2E applies. */
+  submittedAt: Date;
   gradedAt: Date;
+  /** The grading reserved by `reserveGrading`, counted as used once the Grade is saved. */
+  reservationId: string;
 }): Promise<string> {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
     const { rows } = await client.query<{ id: string }>(
-      "INSERT INTO essay (learner_id, learner_level, prompt, text) VALUES ($1, $2, $3, $4) RETURNING id",
-      [input.learnerId, input.learnerLevel, JSON.stringify(input.prompt), input.text],
+      `INSERT INTO essay (learner_id, learner_level, prompt, text, submitted_at)
+       VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+      [input.learnerId, input.learnerLevel, JSON.stringify(input.prompt), input.text, input.submittedAt],
     );
     const essayId = rows[0].id;
     const { grade } = input;
     await client.query(
-      `INSERT INTO grade (essay_id, target_items, complete, overall_feedback, padding_flagged, padding_explanation)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
+      `INSERT INTO grade
+         (essay_id, target_items, complete, overall_feedback, padding_flagged, padding_explanation, graded_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
       [
         essayId,
         JSON.stringify(grade.targetItems),
@@ -51,6 +57,7 @@ export async function saveGradedEssay(input: {
         grade.overallFeedback,
         grade.padding.flagged,
         grade.padding.explanation,
+        input.gradedAt,
       ],
     );
     for (const [position, a] of grade.annotations.entries()) {
@@ -69,7 +76,7 @@ export async function saveGradedEssay(input: {
         [essayId, input.learnerId, item.id, item.state, input.gradedAt],
       );
     }
-    await recordGrading(client, input.learnerId, input.gradedAt);
+    await recordGrading(client, input.reservationId, input.gradedAt);
     await client.query("COMMIT");
     return essayId;
   } catch (err) {
@@ -110,13 +117,13 @@ export async function listGradedEssays(learnerId: string): Promise<EssaySummary[
  * from it go with it through `ON DELETE CASCADE` on `essay(id)`.
  */
 export async function deleteEssay(learnerId: string, essayId: string): Promise<void> {
-  if (!/^[0-9a-f-]{36}$/i.test(essayId)) return;
+  if (!isUuid(essayId)) return;
   await pool.query("DELETE FROM essay WHERE id = $1 AND learner_id = $2", [essayId, learnerId]);
 }
 
 /** A Learner's own graded Essay, or null if it doesn't exist or isn't theirs. */
 export async function findGradedEssay(learnerId: string, essayId: string): Promise<GradedEssay | null> {
-  if (!/^[0-9a-f-]{36}$/i.test(essayId)) return null;
+  if (!isUuid(essayId)) return null;
   const { rows } = await pool.query(
     `SELECT e.id, e.text, e.learner_level, e.prompt, e.submitted_at, g.target_items, g.complete,
             g.overall_feedback, g.padding_flagged, g.padding_explanation

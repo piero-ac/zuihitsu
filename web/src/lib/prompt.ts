@@ -1,30 +1,11 @@
 import { pool } from "./db";
-import { liveGrammarPointIds, type TargetItemState } from "./grading";
+import { liveGrammarPointIds } from "./grading";
 import type { LearnerLevel } from "./learner-level";
 import { levelBelow, proposeSwap, proposeTargetItems, type ProposalInput } from "./prompt-proposal";
+import type { TargetItem, TargetItemState } from "./target-item";
 import { suggestTopic } from "./topic";
 
-/** A Vocab Item as a Target Item (GLOSSARY). Shape follows OpenJLPT vocab entries. */
-export type VocabItem = {
-  kind: "vocab";
-  id: string;
-  word: string;
-  reading: string;
-  otherForms: string[];
-  meaning: string;
-};
-
-/** A Grammar Point as a Target Item (GLOSSARY). Shape follows OpenJLPT grammar entries. */
-export type GrammarPoint = {
-  kind: "grammar";
-  id: string;
-  pattern: string;
-  meaning: string;
-  /** How it attaches, e.g. "Verb-te + いる". */
-  formation: string;
-};
-
-export type TargetItem = GrammarPoint | VocabItem;
+export type { GrammarPoint, TargetItem, VocabItem } from "./target-item";
 
 export type PolitenessLevel = "polite" | "plain";
 
@@ -37,6 +18,14 @@ export type Prompt = {
   /** Missing on Prompts made before it was stored: those are polite. */
   politenessLevel?: PolitenessLevel;
 };
+
+/** Prompts made before the Politeness Level was stored are polite. */
+const DEFAULT_POLITENESS_LEVEL: PolitenessLevel = "polite";
+
+/** The Politeness Level an Essay for `prompt` must be written in. */
+export function politenessLevelOf(prompt: Prompt): PolitenessLevel {
+  return prompt.politenessLevel ?? DEFAULT_POLITENESS_LEVEL;
+}
 
 /** Minimum Length per Learner Level (to be tuned). Maximum Length is about 3x. */
 const MIN_LENGTH: Record<LearnerLevel, number> = { N5: 100, N4: 200, N3: 300, N2: 400, N1: 500 };
@@ -65,7 +54,7 @@ export async function promptFor(learnerId: string, level: LearnerLevel, now: Dat
     minLength,
     maxLength: minLength * 3,
     topic: suggestTopic(targetItems),
-    politenessLevel: "polite",
+    politenessLevel: DEFAULT_POLITENESS_LEVEL,
   };
 }
 
@@ -83,7 +72,8 @@ export async function promptWithSwap(
 ): Promise<Prompt | null> {
   const input = await proposalInput(learnerId, level, now);
   const current = prompt.targetItems.map((i) => i.id);
-  const swapIn = proposeSwap({ ...input, current, swapOut: itemId, skip });
+  const swapOutKind = prompt.targetItems.find((i) => i.id === itemId)?.kind;
+  const swapIn = proposeSwap({ ...input, current, swapOut: itemId, swapOutKind, skip });
   if (!swapIn) return null;
   const [item] = await targetItemsById([swapIn]);
   if (!item) return null;
@@ -95,7 +85,7 @@ async function proposalInput(learnerId: string, level: LearnerLevel, now: Date):
   const levels = [level, levelBelow(level)].filter((l) => l !== null);
   const [live, candidates, history] = await Promise.all([
     liveGrammarPointIds(),
-    pool.query<{ id: string; kind: "grammar" | "vocab"; level: LearnerLevel }>(
+    pool.query<{ id: string; kind: TargetItem["kind"]; level: LearnerLevel }>(
       `SELECT id, kind, level FROM (
          SELECT id, 'grammar' AS kind, level FROM grammar_point WHERE level = ANY($1) AND NOT retired
          UNION ALL

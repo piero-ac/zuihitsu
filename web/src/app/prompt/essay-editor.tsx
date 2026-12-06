@@ -73,10 +73,12 @@ export function EssayEditor({
 
   function newPrompt() {
     setConfirmingDiscard(false);
+    setError(null);
     clearTimeout(autosave.current); // a late save must not land on the discarded Draft
     startNewPromptTransition(async () => {
       // Refreshes the page with the new Draft, which remounts this editor (it's keyed by Draft).
-      await startNewPrompt();
+      const failed = await startNewPrompt();
+      if (failed) setError(failed);
     });
   }
 
