@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { requireLearner } from "@/lib/auth";
 import { findGradedEssay, type StoredAnnotation } from "@/lib/essays";
-import type { TargetItemState } from "@/lib/grading";
+import type { TargetItemState } from "@/lib/target-item";
 import { CATEGORY_LABEL, SEVERITY_LABEL } from "../../annotation-labels";
 import { ConfirmButton } from "../../confirm-button";
 import { deleteEssayAction } from "./actions";
@@ -108,24 +108,41 @@ export default async function EssayPage({ params }: PageProps<"/essays/[id]">) {
 }
 
 /**
- * The Essay with each Annotation's span highlighted and linked to its entry.
- * Annotations are in Essay order; one that overlaps an earlier one is listed but not highlighted.
+ * The Essay with every Annotation's span highlighted, numbered and linked to its entry.
+ * Annotations may overlap, so the text is cut wherever any span starts or ends. Each piece is
+ * highlighted if any Annotation covers it (as an Error if any of those is one) and links to the
+ * innermost of them; an Annotation's number follows its last piece.
  */
 function HighlightedEssay({ chars, annotations }: { chars: string[]; annotations: StoredAnnotation[] }) {
+  const cuts = [...new Set([0, chars.length, ...annotations.flatMap((a) => [a.start, a.end])])].sort((x, y) => x - y);
   const parts: ReactNode[] = [];
-  let cursor = 0;
-  annotations.forEach((a, i) => {
-    if (a.start < cursor) return;
-    if (a.start > cursor) parts.push(chars.slice(cursor, a.start).join(""));
+  for (let k = 0; k + 1 < cuts.length; k++) {
+    const [from, to] = [cuts[k], cuts[k + 1]];
+    const text = chars.slice(from, to).join("");
+    const covering = annotations.filter((a) => a.start <= from && to <= a.end);
+    if (covering.length === 0) {
+      parts.push(text);
+      continue;
+    }
+    // Annotations are in Essay order, so the last to start is the innermost.
+    const innermost = covering[covering.length - 1];
+    const severity = covering.some((a) => a.severity === "error") ? "error" : "suggestion";
+    const ending = annotations.flatMap((a, i) => (a.end === to && covering.includes(a) ? [{ a, n: i + 1 }] : []));
     parts.push(
-      <mark key={a.id} className={`annotation-${a.severity}`} title={`${SEVERITY_LABEL[a.severity]}: ${CATEGORY_LABEL[a.category]}`}>
-        <a href={`#annotation-${a.id}`}>{chars.slice(a.start, a.end).join("")}</a>
-        <sup aria-hidden="true">{i + 1}</sup>
+      <mark
+        key={from}
+        className={`annotation-${severity}`}
+        title={covering.map((a) => `${SEVERITY_LABEL[a.severity]}: ${CATEGORY_LABEL[a.category]}`).join("; ")}
+      >
+        <a href={`#annotation-${innermost.id}`}>{text}</a>
+        {ending.map(({ a, n }) => (
+          <sup key={a.id}>
+            <a href={`#annotation-${a.id}`}>{n}</a>
+          </sup>
+        ))}
       </mark>,
     );
-    cursor = a.end;
-  });
-  parts.push(chars.slice(cursor).join(""));
+  }
   return <>{parts}</>;
 }
 

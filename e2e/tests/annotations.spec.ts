@@ -175,3 +175,42 @@ test("an Essay without Annotations still gets Overall Feedback", async ({ page }
   await expect(page.getByRole("region", { name: "Annotations" })).toContainText("No Annotations");
   await expect(page.getByRole("region", { name: "Overall Feedback" })).not.toBeEmpty();
 });
+
+// Uses every Vocab Item; the two Annotations below overlap on 上手.
+const FUKUOKA_ESSAY =
+  "先週、友達と福岡へ旅行しました。町はとてもにぎやかでした。毎日おいしいラーメンを食べました。" +
+  "屋台で写真をたくさんとりました。友達は料理がとても上手だ。夜はホテルでゆっくり休みました。" +
+  "また福岡に行きたいと思います。とても楽しい旅行でした。";
+
+test("Annotations that overlap are each highlighted in the Essay", async ({ page }) => {
+  await scriptLlm(FUKUOKA_ESSAY, allCorrect, {
+    annotations: [
+      {
+        quote: "とても上手",
+        category: "naturalness",
+        severity: "suggestion",
+        explanation: "Correct; すごく上手 sounds livelier.",
+        alternatives: [{ text: "すごく上手" }],
+      },
+      {
+        quote: "上手だ",
+        category: "politeness_level",
+        severity: "error",
+        explanation: "The Prompt asks for polite style, but this sentence is plain.",
+        alternatives: [{ text: "上手です" }],
+      },
+    ],
+  });
+  await signInWithLevel(page, "N5");
+  await submit(page, FUKUOKA_ESSAY);
+
+  await expect(annotations(page)).toHaveCount(2);
+  const essay = page.getByRole("region", { name: "Your Essay" });
+  // Every character of both spans is highlighted; where they overlap, the Error shows.
+  await expect(highlight(page, "とても")).toHaveClass(/annotation-suggestion/);
+  await expect(essay.locator("mark.annotation-error").filter({ hasText: "上手" })).toBeVisible();
+  await expect(essay.locator("mark.annotation-error").filter({ hasText: /^だ/ })).toBeVisible();
+  // Each is numbered, linking to its entry.
+  await expect(essay.getByRole("link", { name: "1", exact: true })).toHaveAttribute("href", /#annotation-/);
+  await expect(essay.getByRole("link", { name: "2", exact: true })).toHaveAttribute("href", /#annotation-/);
+});
