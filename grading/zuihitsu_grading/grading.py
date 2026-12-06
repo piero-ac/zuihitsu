@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from .detection import VocabItem, detect_vocab
 from .length import LengthCheck, check_length
 from .llm import Alternative, ItemJudgement, ItemToJudge, Judge, LlmAnnotation, LlmError, Padding
-from .resolution import TargetItemState, resolve_state
+from .resolution import TargetItemState, resolve_severity, resolve_state
 from .rules import DetectionRule, detect_grammar
 
 
@@ -119,5 +119,6 @@ def _locate(essay: str, annotations: list[LlmAnnotation]) -> list[Annotation]:
                 break
         if start == -1:
             continue
-        located.append(Annotation(start, start + len(a.quote), a.category, a.severity, a.explanation, a.alternatives))
+        severity = resolve_severity(category=a.category, severity=a.severity, quote=a.quote)
+        located.append(Annotation(start, start + len(a.quote), a.category, severity, a.explanation, a.alternatives))
     return sorted(located, key=lambda a: (a.start, a.end))

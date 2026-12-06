@@ -1,4 +1,4 @@
-"""Target Item state resolution (ADR 0002, GLOSSARY: Satisfied / Attempted / Missing)."""
+"""Target Item state resolution (ADR 0002, GLOSSARY: Satisfied / Attempted / Missing), and Annotation severity."""
 
 from typing import Literal
 
@@ -15,3 +15,16 @@ def resolve_state(*, detected: bool, judged_correct: bool | None, clear_attempt:
     if detected:
         return "satisfied" if judged_correct is True else "attempted"
     return "attempted" if clear_attempt else "missing"
+
+
+def _is_kana(text: str) -> bool:
+    # The hiragana and katakana blocks, small kana and ー included.
+    return bool(text) and all("ぁ" <= c <= "ゟ" or "゠" <= c <= "ヿ" for c in text)
+
+
+def resolve_severity(*, category: str, severity: str, quote: str) -> str:
+    """An Annotation's severity in the Grade. Writing a word in kana is never an Error
+    (GLOSSARY), so a kanji_spelling Error on an all-kana span becomes a Suggestion."""
+    if category == "kanji_spelling" and severity == "error" and _is_kana(quote):
+        return "suggestion"
+    return severity
