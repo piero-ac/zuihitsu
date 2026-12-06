@@ -167,7 +167,7 @@ Annotations: annotate every problem in the whole Essay, not just around the Targ
 Padding: if the Essay pads its length with repetition or filler, set padding.flagged to true and explain briefly. Otherwise set it to false.
 
 Overall Feedback: a short paragraph on strengths, recurring patterns, and one or two things to focus on next. Do not rewrite the Essay.
-Write explanations and Overall Feedback in English for learners at N5, N4 and N3, and in simple Japanese for N2 and N1.
+Write explanations and Overall Feedback in English.
 
 Call the report_target_items tool with one entry per Target Item."""
 
