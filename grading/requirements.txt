@@ -1,0 +1,7 @@
+# Runtime dependencies of the grading service, pinned. Bumping sudachidict-core
+# can change segmentation: re-run all detection tests when you do.
+sudachipy==0.7.0
+sudachidict-core==20261015
+fastapi==0.165.2
+uvicorn==0.55.0
+httpx==0.29.0

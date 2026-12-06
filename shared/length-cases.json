@@ -1,0 +1,28 @@
+{
+  "_comment": "Shared Essay length cases. The browser counter (web/src/lib/essay-length.test.ts) and the grading service (grading/tests/test_length.py) both run this table, so they can't disagree. Only kana and kanji count (GLOSSARY: Minimum Length).",
+  "count": [
+    { "text": "", "expected": 0, "why": "empty" },
+    { "text": "りょこう", "expected": 4, "why": "hiragana" },
+    { "text": "カメラ", "expected": 3, "why": "katakana" },
+    { "text": "旅行", "expected": 2, "why": "kanji" },
+    { "text": "コーヒー", "expected": 4, "why": "the long vowel mark counts" },
+    { "text": "時々", "expected": 2, "why": "the iteration mark counts" },
+    { "text": "ｶﾒﾗ", "expected": 3, "why": "halfwidth katakana" },
+    { "text": "私は 学生 です。", "expected": 6, "why": "spaces and 。 don't count" },
+    { "text": "私は　学生です", "expected": 6, "why": "a full-width space doesn't count" },
+    { "text": "はい、そうです！？", "expected": 6, "why": "、！？ don't count" },
+    { "text": "「本」を・読む…", "expected": 4, "why": "brackets, ・ and … don't count" },
+    { "text": "東京へ\n行きました。\n", "expected": 8, "why": "newlines don't count" },
+    { "text": "iPhoneを買った", "expected": 4, "why": "Latin letters don't count" },
+    { "text": "ＡＢＣ２０２６年", "expected": 1, "why": "full-width Latin letters and digits don't count" },
+    { "text": "2026年3月", "expected": 2, "why": "ASCII digits don't count" },
+    { "text": "😀猫🐈", "expected": 1, "why": "emoji don't count" }
+  ],
+  "check": [
+    { "text": "あいう", "min": 4, "max": 12, "expected": "too_short" },
+    { "text": "あいうえ", "min": 4, "max": 12, "expected": "ok" },
+    { "text": "あい う。えお", "min": 4, "max": 5, "expected": "ok" },
+    { "text": "あいうえおか", "min": 4, "max": 5, "expected": "too_long" },
+    { "text": "abcdefgh", "min": 4, "max": 12, "expected": "too_short" }
+  ]
+}

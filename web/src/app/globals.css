@@ -1,0 +1,277 @@
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  --muted: #6b6b6b;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+    --muted: #9a9a9a;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--foreground);
+  background: var(--background);
+  font-family: system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+fieldset {
+  border: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+form {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+h2 {
+  font-size: 1.1rem;
+}
+
+.writing {
+  display: grid;
+  gap: 1rem;
+}
+
+/* The Prompt stays visible while writing. */
+.prompt {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--background);
+  border-bottom: 1px solid var(--muted);
+  padding-bottom: 0.5rem;
+}
+
+.prompt ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.editor {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.editor textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 1.1rem;
+  padding: 0.5rem;
+}
+
+.counter {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.warning {
+  margin: 0;
+  color: #c0392b;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--muted);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.target-items {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.state {
+  font-weight: 600;
+}
+
+.state-satisfied,
+.complete {
+  color: #1e8449;
+}
+
+.state-attempted {
+  color: #b9770e;
+}
+
+.state-missing,
+.not-complete {
+  color: #c0392b;
+}
+
+.history {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.confirm {
+  border: 1px solid #c0392b;
+  padding: 0.5rem 1rem;
+}
+
+.confirm-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.danger {
+  color: #c0392b;
+}
+
+.essay-text {
+  white-space: pre-wrap;
+}
+
+/* Errors and Suggestions look different: solid red vs dotted blue. */
+mark.annotation-error,
+mark.annotation-suggestion {
+  color: inherit;
+  padding: 0 0.1em;
+  border-radius: 0.2em;
+}
+
+mark.annotation-error {
+  background: rgba(192, 57, 43, 0.18);
+  border-bottom: 2px solid #c0392b;
+}
+
+mark.annotation-suggestion {
+  background: rgba(41, 128, 185, 0.15);
+  border-bottom: 2px dotted #2980b9;
+}
+
+mark a {
+  color: inherit;
+  text-decoration: none;
+}
+
+mark sup {
+  font-size: 0.65em;
+  margin-left: 0.1em;
+}
+
+.annotations {
+  padding-left: 1.5rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.annotation p {
+  margin: 0.15rem 0;
+}
+
+.severity {
+  font-weight: 600;
+}
+
+.severity-error {
+  color: #c0392b;
+}
+
+.severity-suggestion {
+  color: #2980b9;
+}
+
+.category {
+  font-size: 0.9em;
+  border: 1px solid var(--muted);
+  border-radius: 0.6em;
+  padding: 0 0.4em;
+}
+
+.alternatives {
+  margin: 0;
+}
+
+.above-level {
+  font-size: 0.85em;
+  color: #b9770e;
+}
+
+.reported {
+  font-size: 0.85em;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.report-form {
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.report-form textarea {
+  width: 100%;
+  font: inherit;
+}
+
+.reports {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.report {
+  border: 1px solid var(--muted);
+  border-radius: 0.4rem;
+  padding: 0.5rem 1rem;
+}
+
+.report p {
+  margin: 0.25rem 0;
+}
+
+.report-context {
+  white-space: pre-wrap;
+}
+
+footer {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0 1rem 2rem;
+  font-size: 0.9rem;
+}

@@ -1,0 +1,92 @@
+[
+  {
+    "id": "te-shimau-chau",
+    "pattern": "〜てしまう / 〜ちゃう",
+    "romaji": "te shimau / chau",
+    "level": "N4",
+    "meaning": "finish completely; do by accident; end up doing (with regret)",
+    "formation": "Verb-te + しまう",
+    "examples": [
+      {
+        "ja": "電車に傘を忘れてしまいました。",
+        "furigana": "{電車|でんしゃ}に{傘|かさ}を{忘|わす}れてしまいました。",
+        "en": "I left my umbrella on the train."
+      },
+      {
+        "ja": "この本はおもしろくて、一晩で読んでしまった。",
+        "furigana": "この{本|ほん}はおもしろくて、{一晩|ひとばん}で{読|よ}んでしまった。",
+        "en": "This book was so interesting that I read the whole thing in one night."
+      },
+      {
+        "ja": "あ、ケーキを全部食べちゃった。",
+        "furigana": "あ、ケーキを{全部|ぜんぶ}{食|た}べちゃった。",
+        "en": "Oops, I ate all the cake."
+      }
+    ],
+    "tags": [
+      "completion",
+      "regret",
+      "casual"
+    ],
+    "notes": "In speech 〜てしまう contracts to 〜ちゃう, and 〜でしまう to 〜じゃう (飲んじゃう)."
+  },
+  {
+    "id": "te-miru",
+    "pattern": "〜てみる",
+    "romaji": "te miru",
+    "level": "N4",
+    "meaning": "try doing (to see what it is like)",
+    "formation": "Verb-te + みる",
+    "examples": [
+      {
+        "ja": "このシャツ、着てみてもいいですか。",
+        "furigana": "このシャツ、{着|き}てみてもいいですか。",
+        "en": "May I try this shirt on?"
+      },
+      {
+        "ja": "新しくできたラーメン屋に行ってみた。",
+        "furigana": "{新|あたら}しくできたラーメン{屋|や}に{行|い}ってみた。",
+        "en": "I went to check out the new ramen shop."
+      },
+      {
+        "ja": "日本の料理を自分で作ってみたいです。",
+        "furigana": "{日本|にほん}の{料理|りょうり}を{自分|じぶん}で{作|つく}ってみたいです。",
+        "en": "I want to try making Japanese food myself."
+      }
+    ],
+    "tags": [
+      "attempt"
+    ],
+    "notes": "Means trying something out to see the result, not making an effort to do something difficult."
+  },
+  {
+    "id": "kamo-shirenai",
+    "pattern": "〜かもしれない",
+    "romaji": "kamo shirenai",
+    "level": "N4",
+    "meaning": "might; may; possibly",
+    "formation": "Verb-plain / i-Adj / na-Adj / Noun + かもしれない",
+    "examples": [
+      {
+        "ja": "午後から雨が降るかもしれません。",
+        "furigana": "{午後|ごご}から{雨|あめ}が{降|ふ}るかもしれません。",
+        "en": "It might rain in the afternoon."
+      },
+      {
+        "ja": "かぎがない。電車の中で落としたかもしれない。",
+        "furigana": "かぎがない。{電車|でんしゃ}の{中|なか}で{落|お}としたかもしれない。",
+        "en": "My keys are gone. I might have dropped them on the train."
+      },
+      {
+        "ja": "その話は本当かもしれない。",
+        "furigana": "その{話|はなし}は{本当|ほんとう}かもしれない。",
+        "en": "That story might be true."
+      }
+    ],
+    "tags": [
+      "possibility",
+      "conjecture"
+    ],
+    "notes": "About 50% certainty or less. In casual speech it is often shortened to かも."
+  }
+]

@@ -1,0 +1,10 @@
+[project]
+name = "zuihitsu-grading"
+version = "0.1.0"
+description = "Zuihitsu grading service: Sudachi detects Target Items, an LLM judges them (ADR 0002, 0003)"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`"]
