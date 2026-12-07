@@ -161,7 +161,7 @@ E2E never calls Google, so run this after changing auth:
 2. **APIs & Services → Credentials → Create credentials → OAuth client ID**, type **Web application**.
    - Authorized JavaScript origins: `http://localhost:3000`
    - Authorized redirect URIs: `http://localhost:3000/api/auth/callback/google` (in production, `<BETTER_AUTH_URL>/api/auth/callback/google`)
-3. Put the client ID and secret in `web/.env.local` as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Restart `pnpm --filter web dev`; `BETTER_AUTH_URL` must be `http://localhost:3000`.
+3. Start the stack as in **Run the app by hand** above: copy `web/.env.example` to `web/.env.local` (it holds `DATABASE_URL`, `BETTER_AUTH_URL` and the rest), start Docker, migrate, import, and run the grading service (with the stub LLM if you have no API key), since `/prompt` needs it. Then add the client ID and secret to `web/.env.local` as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and restart `pnpm --filter web dev`; `BETTER_AUTH_URL` must be `http://localhost:3000`.
 4. Check:
    - At `/sign-in`, "Sign in with Google" takes you to Google. After consent, a new account lands on "Choose your Learner Level". Pick one, then you see "Your Prompt".
    - Sign out and sign in with Google again. You go straight to "Your Prompt" with the same Learner Level.
